@@ -32,6 +32,8 @@
     <dd>{formatBuildDate(buildInfo.builtAt)}</dd>
     <dt>License</dt>
     <dd>MIT</dd>
+    <dt>Source</dt>
+    <dd><a href="https://github.com/rafauke/pacg-card-creator" target="_blank" rel="noreferrer">github.com/rafauke/pacg-card-creator</a></dd>
   </dl>
   <p class="note">Everything you make is stored in this browser only. Clearing site data deletes it, and another browser or device won't see it. Save set files and storybook zips to keep a copy.</p>
   <StorageInfo bind:this={storageInfo} />
@@ -48,6 +50,7 @@
   dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 14px; font-size: 14px; margin: 14px 0; }
   dt { color: var(--muted); }
   dd { margin: 0; }
+  dd a { color: inherit; }
   .note { color: var(--muted); }
   .updated { display: inline-flex; align-items: center; gap: 6px; border-color: var(--accent); }
   .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }

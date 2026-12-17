@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+## [0.27.3] - 2026-12-17
+
+### Added
+- About now links to the source code on GitHub, where you can also report bugs.
+
 ## [0.27.2] - 2026-12-17
 
 ### Changed

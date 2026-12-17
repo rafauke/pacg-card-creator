@@ -2,7 +2,7 @@
   "name": "pacg2e-card-creator",
   "private": true,
   "license": "MIT",
-  "version": "0.27.2",
+  "version": "0.27.3",
   "type": "module",
   "scripts": {
     "dev": "vite",
