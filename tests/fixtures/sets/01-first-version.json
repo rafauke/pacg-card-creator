@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "settings": {
+    "cardWidthMm": 63,
+    "cardHeightMm": 88,
+    "bleedMm": 2,
+    "dpi": 300,
+    "paper": "a4",
+    "gridBleed": false,
+    "gridGapMm": 0,
+    "cutMarks": true,
+    "backImage": ""
+  },
+  "cards": [
+    {
+      "id": "card1",
+      "name": "Copper Lamp",
+      "type": "weapon",
+      "level": "2",
+      "traits": [
+        "Copper",
+        "Tool"
+      ],
+      "checkLabel": "",
+      "check": "Craft or Wisdom 9\nTHEN Combat 12 + ##",
+      "powers": "Bury this card to add 1d6.\n\n# During recovery\nYou may recharge it.",
+      "flavor": "Still warm.",
+      "image": "lamp art.png",
+      "imageFit": "cover",
+      "color": "#336699",
+      "set": "Tin Isles",
+      "number": "",
+      "count": 3
+    },
+    {
+      "id": "card2",
+      "name": "Tide Wisp",
+      "type": "monster",
+      "level": "1",
+      "traits": [],
+      "checkLabel": "",
+      "check": "Combat 10",
+      "powers": "",
+      "flavor": "",
+      "image": "",
+      "imageFit": "cover",
+      "color": "",
+      "set": "Tin Isles",
+      "number": "",
+      "count": 1
+    }
+  ],
+  "images": {
+    "lamp art.png": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="
+  }
+}

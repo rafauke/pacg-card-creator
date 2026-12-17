@@ -1,0 +1,95 @@
+{
+  "version": 1,
+  "settings": {
+    "style": "classic",
+    "cardWidthMm": 63,
+    "cardHeightMm": 88,
+    "bleedMm": 2,
+    "dpi": 300,
+    "paper": "a4",
+    "gridBleed": false,
+    "gridGapMm": 0,
+    "cutMarks": true,
+    "backImage": ""
+  },
+  "cards": [
+    {
+      "id": "card1",
+      "name": "Copper Lamp",
+      "type": "item",
+      "level": "2",
+      "traits": [
+        "Copper",
+        "Tool"
+      ],
+      "checkLabel": "",
+      "check": "Craft or Wisdom 9\nTHEN Combat 12 + ##",
+      "powers": "Bury this card to add 1d6.\n\n# During recovery\nYou may recharge it.",
+      "flavor": "Still warm.",
+      "hour": "",
+      "subtype": "",
+      "image": "lamp art.png",
+      "imageFit": "cover",
+      "set": "",
+      "number": "",
+      "count": 1
+    },
+    {
+      "id": "card2",
+      "name": "Salt Cellar",
+      "type": "location",
+      "level": "1",
+      "traits": [],
+      "checkLabel": "",
+      "check": "",
+      "powers": "# At this location\nYou may not recharge cards.\n\n# To close or to guard\nSucceed at a Craft 7 check.\n\n# When closed\nHeal a card.",
+      "flavor": "",
+      "hour": "",
+      "subtype": "",
+      "image": "",
+      "imageFit": "cover",
+      "set": "",
+      "number": "",
+      "count": 1
+    },
+    {
+      "id": "card3",
+      "name": "Hour of Salt",
+      "type": "blessing",
+      "level": "1",
+      "traits": [],
+      "checkLabel": "",
+      "check": "",
+      "powers": "",
+      "flavor": "",
+      "hour": "Add 1 to your checks.",
+      "subtype": "",
+      "image": "",
+      "imageFit": "cover",
+      "set": "",
+      "number": "",
+      "count": 1
+    },
+    {
+      "id": "card4",
+      "name": "The Brine King",
+      "type": "story-bane",
+      "level": "1",
+      "traits": [],
+      "checkLabel": "",
+      "check": "",
+      "powers": "",
+      "flavor": "",
+      "hour": "",
+      "subtype": "Barrier",
+      "image": "",
+      "imageFit": "cover",
+      "set": "",
+      "number": "",
+      "count": 1
+    }
+  ],
+  "images": {
+    "lamp art.png": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="
+  }
+}

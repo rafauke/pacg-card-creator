@@ -1,0 +1,14 @@
+{
+  "format": "pacg2e-storybook",
+  "version": 1,
+  "savedAt": "2026-12-14T00:00:00.000Z",
+  "name": "The Tin Isles",
+  "markdown": "# The Tin Isles\n\nThe lamps went out in one night.\n\n:::entry low-tide\nThe sand is bare.\n:::\n\n![map](map.png)\n",
+  "images": {
+    "map.png": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="
+  },
+  "settings": {
+    "paper": "a4-2up",
+    "dpi": 200
+  }
+}

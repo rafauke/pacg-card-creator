@@ -1,0 +1,36 @@
+{
+  "name": "pacg2e-card-creator",
+  "private": true,
+  "license": "MIT",
+  "version": "0.27.1",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "svelte-check && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "check": "svelte-check",
+    "demo": "node scripts/export_demo.mjs"
+  },
+  "dependencies": {
+    "@fontsource/fira-sans": "^5.3.1",
+    "@fontsource/fira-sans-condensed": "^5.3.1",
+    "@fontsource/oswald": "^5.3.1",
+    "@fontsource/roboto-condensed": "^5.3.1",
+    "idb-keyval": "^6.3.0",
+    "jspdf": "^4.2.1",
+    "jszip": "^3.10.2",
+    "papaparse": "^5.7.1"
+  },
+  "devDependencies": {
+    "@sveltejs/vite-plugin-svelte": "^7.3.3",
+    "@tsconfig/svelte": "^5.0.9",
+    "@types/papaparse": "^5.5.2",
+    "svelte": "^5.60.2",
+    "svelte-check": "^4.8.0",
+    "typescript": "^6.0.3",
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2"
+  },
+  "packageManager": "pnpm@12.23.0"
+}
