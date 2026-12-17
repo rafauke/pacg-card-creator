@@ -323,7 +323,7 @@ Dexterity d6 +1 +2</code></pre>
   <tr><td>Set icon</td><td>A square image that replaces the name. Scale, move and rotate it to fit the circle.</td></tr>
   <tr><td>Card template</td><td>How the cards look. <strong>PACG 2e</strong> uses the Pathfinder Infinite frames. <strong>Open 2e</strong> has the same layout drawn with simple shapes. First edition sets have <strong>Open 1e</strong>, see <a data-topic="card-first-edition">First edition sets</a>.</td></tr>
   <tr><td>Journal</td><td>The journal that <code>[[entry]]</code> and <code>{{Keyword}}</code> in card text come from.</td></tr>
-  <tr><td>Line at the bottom</td><td>The small line at the bottom of every card. Empty prints "Made with editor.pacg.fans". Tick <strong>no line at the bottom</strong> to print none; a card's own line still prints.</td></tr>
+  <tr><td>Line at the bottom</td><td>The small line at the bottom of every card. Empty prints "This fan creation uses the Paizo Community Use Policy: paizo.com/licenses/communityuse". Tick <strong>no line at the bottom</strong> to print none; a card's own line still prints.</td></tr>
   <tr><td>show card numbers</td><td>Prints number / total, from the order in the list.</td></tr>
   <tr><td>double-sided characters</td><td>Prints linked character cards back to back like the real ones: front with skills, two roles per card (an odd role gets the card back), alt front with alt role. Works in both PDFs. Off by default.</td></tr>
   <tr><td>card backs</td><td>Adds back pages to the sheet PDF. Off by default. Empty image uses the standard card back.</td></tr>

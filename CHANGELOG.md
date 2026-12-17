@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+## [0.27.2] - 2026-12-17
+
+### Changed
+- The default line at the bottom of cards is now Paizo's Community Use line instead of "Made with editor.pacg.fans". Sets that left the line empty get the new one.
+
 ## [0.27.1] - 2026-12-17
 
 ### Changed

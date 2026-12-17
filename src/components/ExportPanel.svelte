@@ -1,8 +1,7 @@
 <script lang="ts">
   import { addLibraryImages, app, selectedCard, setEdition } from '../state.svelte'
   import { CARD_SIZES, DEFAULT_SETTINGS, PAPER_MM, type PaperSize } from '../types'
-  import { cardBottomLine } from '../bottomLine'
-  import { MADE_WITH } from '../export/credit'
+  import { COMMUNITY_USE_LINE, cardBottomLine } from '../bottomLine'
   import { gridLayout } from '../export/grid'
   import { exportJob, runExport } from '../export/job.svelte'
   import { downloadBlob, slug } from '../io/download'
@@ -191,7 +190,7 @@
     {#if !s.hideBottomLine}
       <div class="field">
         <label for="licenseLine">Line at the bottom</label>
-        <input id="licenseLine" placeholder={MADE_WITH} bind:value={app.project.settings.licenseLine} />
+        <input id="licenseLine" placeholder={COMMUNITY_USE_LINE} bind:value={app.project.settings.licenseLine} />
       </div>
     {/if}
   </div>

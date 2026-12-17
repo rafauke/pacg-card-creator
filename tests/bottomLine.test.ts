@@ -5,8 +5,8 @@ import { DEFAULT_SETTINGS } from '../src/types'
 const card = (licenseLine = '') => ({ licenseLine })
 
 describe('line at the bottom of a card', () => {
-  it('says where the card was made by default', () => {
-    expect(cardBottomLine(card(), DEFAULT_SETTINGS)).toBe('Made with editor.pacg.fans')
+  it("says it's a fan creation by default", () => {
+    expect(cardBottomLine(card(), DEFAULT_SETTINGS)).toBe('This fan creation uses the Paizo Community Use Policy: paizo.com/licenses/communityuse')
   })
 
   it("uses the set's line, then the card's own", () => {
