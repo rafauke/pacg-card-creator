@@ -12,6 +12,7 @@ import { resolveImageSrc } from '../render/images'
 import { imageLibrary } from '../io/imageLibrary'
 import { PAPER_MM, type PaperSize } from '../types'
 import type { CharacterGroup } from '../characterLink'
+import type { FrameWords } from '../frameWords'
 import { sheetMarkup, sheetPages } from './characterSheet'
 
 const PDF_DPI = 300
@@ -25,6 +26,7 @@ export interface SheetPdfOptions {
   paper: PaperSize
   images: Record<string, string>
   footer: string
+  words?: FrameWords
 }
 
 function ensureStyle() {
@@ -60,7 +62,7 @@ export async function characterSheetHtml(groups: CharacterGroup[], opts: SheetPd
   const pages: string[] = []
   for (const group of groups) {
     const art = await imageLibrary.dataUrl(resolveImageSrc((group.front ?? group.altFront)?.image ?? '', opts.images))
-    pages.push(...sheetPages(group).map((page) => fitPage(sheetMarkup(page, { widthMm: w, heightMm: h, art, footer: opts.footer, credit: MADE_WITH }))))
+    pages.push(...sheetPages(group).map((page) => fitPage(sheetMarkup(page, { widthMm: w, heightMm: h, art, footer: opts.footer, words: opts.words, credit: MADE_WITH }))))
   }
   return pages
 }

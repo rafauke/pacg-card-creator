@@ -2,6 +2,21 @@
 
 ## [Unreleased]
 
+## [0.29.1] - 2026-12-17
+
+### Fixed
+- In a translated set, a trait named Constructor no longer breaks its card, and words with accents count as the same word however they were typed or pasted.
+
+## [0.29.0] - 2026-12-17
+
+### Added
+- Sets can have their cards in more than one language. Add one under Language in the set bar, see what's missing with Check translations, and pick the language under Print in when you export.
+
+## [0.28.0] - 2026-12-17
+
+### Added
+- Storybooks and journals: the Credits button adds a page after the cover for who made the book and for art under licenses like CC BY, with examples to fill in. New copies of the Ember Crown demo storybook have one too.
+
 ## [0.27.4] - 2026-12-17
 
 ### Added

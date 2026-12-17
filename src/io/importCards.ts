@@ -3,6 +3,19 @@ import type { Card } from '../types'
 export interface ImportResult {
   cards: Card[]
   images: Record<string, string>
+  ids: Map<string, string>
+}
+
+export function withFreeIds(cards: Card[], taken: Iterable<string>, makeId: () => string): { cards: Card[]; ids: Map<string, string> } {
+  const used = new Set(taken)
+  const ids = new Map<string, string>()
+  const renamed = cards.map((card) => {
+    const id = used.has(card.id) ? makeId() : card.id
+    used.add(id)
+    if (!ids.has(card.id)) ids.set(card.id, id)
+    return { ...card, id }
+  })
+  return { cards: renamed.map((c) => ({ ...c, back: ids.get(c.back) ?? c.back })), ids }
 }
 
 function libraryKey(ref: string, library: Record<string, string>): string | null {
@@ -51,5 +64,5 @@ export function importCards(
     image: bring(c.image),
     setIcon: bring(c.setIcon),
   }))
-  return { cards, images: added }
+  return { cards, images: added, ids }
 }

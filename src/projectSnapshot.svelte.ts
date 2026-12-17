@@ -20,7 +20,9 @@ function copyCard(card: Card): Card {
   return read()
 }
 
+export const snapshotCards = (project: Project): Card[] => project.cards.map(copyCard)
+
 export function snapshotProject(project: Project): Project {
-  const { cards, ...rest } = project
-  return { ...($state.snapshot(rest) as Omit<Project, 'cards'>), cards: cards.map(copyCard) }
+  const { cards: _cards, ...rest } = project
+  return { ...($state.snapshot(rest) as Omit<Project, 'cards'>), cards: snapshotCards(project) }
 }

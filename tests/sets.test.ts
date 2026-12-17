@@ -204,7 +204,7 @@ describe('set images', () => {
     const { data, sets } = storeWithImages()
     const { version: _version, ...unversioned } = emptyProject('Old')
     data.set('pacg2e-set:old', unversioned)
-    expect((await sets.open('old'))?.version).toBe(SET_VERSION)
+    expect((await sets.open('old'))?.version).toBe(1)
   })
 
   it('leaves the old set alone when the conversion cannot be written', async () => {

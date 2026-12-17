@@ -29,8 +29,10 @@ export function parseCsv(text: string): { cards: Card[]; errors: string[] } {
   return { cards, errors }
 }
 
-export function cardsToCsv(cards: Card[]): string {
+export function cardsToCsv(cards: Card[], withIds = false): string {
+  const columns = withIds ? ([...CSV_COLUMNS, 'id'] as const) : CSV_COLUMNS
   const rows = cards.map((c) => ({
+    id: c.id,
     name: c.name,
     type: c.type,
     level: c.level,
@@ -72,5 +74,5 @@ export function cardsToCsv(cards: Card[]): string {
     count: c.count,
     back: backRef(cards, c),
   }))
-  return Papa.unparse({ fields: [...CSV_COLUMNS], data: rows.map((r) => CSV_COLUMNS.map((k) => r[k])) })
+  return Papa.unparse({ fields: [...columns], data: rows.map((r) => columns.map((k) => r[k])) })
 }

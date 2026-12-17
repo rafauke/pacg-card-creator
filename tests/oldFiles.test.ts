@@ -11,7 +11,7 @@ import type { Card, Project } from '../src/types'
 
 type RawCard = Record<string, unknown>
 type RawSet = { version: number; cards: RawCard[]; images: Record<string, string> }
-type OpenedSet = Pick<Project, 'cards' | 'images' | 'settings' | 'traits'>
+type OpenedSet = Pick<Project, 'cards' | 'images' | 'settings' | 'traits'> & Partial<Pick<Project, 'translations'>>
 
 const SETS = 'tests/fixtures/sets'
 const BOOKS = 'tests/fixtures/books'
@@ -112,6 +112,13 @@ const CONVERTED: Record<string, (set: OpenedSet) => void> = {
     expect(cards[2].character).toBe(cards[3].character)
     expect(settings.setName).toBe('Tin Isles')
     expect(traits).toEqual([{ name: 'Copper', note: 'Only from the mines.' }])
+  },
+  '08-languages.zip': ({ cards, translations }) => {
+    const { words, frame, cards: texts } = translations!.Deutsch
+    expect(words).toEqual({ copper: 'Kupfer', tool: 'Werkzeug', combat: 'Kampf' })
+    expect(frame).toEqual({ monster: 'Ungeheuer', then: 'Dann' })
+    expect(texts[cards[0].id].name).toEqual({ text: 'Kupferlampe', english: 'Copper Lamp' })
+    expect(cards.slice(2).map((c) => texts[c.id].name.text)).toEqual(['Orsina', 'Orsina'])
   },
 }
 

@@ -46,7 +46,7 @@ describe('zip set files', () => {
 
   it('refuses files from a newer version, reads files without one', async () => {
     const newer = { ...project, version: SET_VERSION + 1 }
-    await expect(setFromZip(await setToZip(newer))).rejects.toThrow(/newer version/)
+    await expect(setFromZip(await rawToZip(SET_JSON, newer, async () => null))).rejects.toThrow(/newer version/)
     expect(() => parseProjectJson(JSON.stringify(newer))).toThrow(/newer version/)
     const { version: _version, ...unversioned } = project
     expect(parseProjectJson(JSON.stringify(unversioned)).cards).toHaveLength(2)

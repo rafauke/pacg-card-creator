@@ -10,11 +10,13 @@
   import HelpDialog from './components/HelpDialog.svelte'
   import AskDialog from './components/AskDialog.svelte'
   import SuggestList from './components/SuggestList.svelte'
-  import { app, selectedCard } from './state.svelte'
+  import TranslationForm from './components/TranslationForm.svelte'
+  import { app, currentTranslation, selectedCard } from './state.svelte'
   import { exportJob } from './export/job.svelte'
   import { journal, storybook, ui } from './storybook/state.svelte'
 
   const card = $derived(selectedCard())
+  const translation = $derived(currentTranslation())
 </script>
 
 <div class="app">
@@ -31,7 +33,9 @@
     <main>
       <aside class="list app-panel"><CardList /></aside>
       <section class="editor app-panel">
-        {#if card}
+        {#if card && translation}
+          <TranslationForm {card} {translation} />
+        {:else if card}
           <CardEditor {card} />
         {:else}
           <h2>Edit card</h2>

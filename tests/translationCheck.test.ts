@@ -1,0 +1,74 @@
+import { describe, expect, it } from 'vitest'
+import { blankCard } from '../src/cards'
+import { FRAME_WORDS } from '../src/frameWords'
+import { checkSummary, checkTranslation, setWords } from '../src/translationCheck'
+import { cardSlots, emptyTranslation, setText } from '../src/translation'
+
+const cards = () => [
+  blankCard({ id: 'beetle', name: 'Ember Beetle', type: 'monster', traits: ['Fire', 'Combat'], specialTraits: [{ name: 'Loot', color: '' }], check: 'Combat 9', powers: 'Draw 2 cards.' }),
+  blankCard({ id: 'roster', name: 'Roster', type: 'bane-roster', roster: { columns: ['1'], cells: [['Orc (0)'], ['-']] } }),
+]
+
+function finished(list = cards()) {
+  const de = emptyTranslation()
+  const words = setWords(list, '2e')
+  for (const w of [...words.traits, ...words.skills]) de.words[w.toLowerCase()] = `${w}-de`
+  for (const w of words.frame) de.frame[w.toLowerCase()] = `${w}-de`
+  for (const c of list) for (const s of cardSlots(c)) if (/[a-z]/i.test(s.english)) setText(de, list, c, s.key, s.english)
+  return de
+}
+
+const check = (list: ReturnType<typeof cards>, de = emptyTranslation(), edition: '1e' | '2e' = '2e') => checkTranslation(list, setWords(list, edition), de)
+
+describe('translation check', () => {
+  it('lists everything for a language nobody started', () => {
+    const result = check(cards())
+    expect(result.missing).toEqual(['beetle', 'roster'])
+    expect(result.words.traits).toEqual(['Combat', 'Fire'])
+    expect(result.words.skills).toEqual(['Loot'])
+    expect(result.words.frame).toContain('Check to Defeat')
+    expect(result.ready).toBe(false)
+  })
+
+  it('is ready when all is translated, without asking for numbers and dashes', () => {
+    const result = check(cards(), finished())
+    expect(result).toEqual({ missing: [], changed: [], numbers: [], words: { traits: [], skills: [], frame: [] }, ready: true })
+    expect(checkSummary(result)).toBe('')
+  })
+
+  it('finds a new trait and changed English', () => {
+    const list = cards()
+    list[0].traits.push('Swarm')
+    list[0].powers = 'Draw 2 cards, then recharge one.'
+    const result = check(list, finished())
+    expect([result.words.traits, result.changed, result.ready]).toEqual([['Swarm'], ['beetle'], false])
+    expect(checkSummary(result)).toBe('1 word without a translation, 1 card changed in English')
+  })
+
+  it('numbers that differ do not stop it from being ready', () => {
+    const list = cards()
+    const de = finished(list)
+    setText(de, list, list[0], 'powers', 'Ziehe zwei Karten.')
+    expect([check(list, de).numbers, check(list, de).ready]).toEqual([['beetle'], true])
+  })
+
+  it('asks for character sheet words only with linked characters, and takes attributes from skills', () => {
+    const skills = blankCard({ id: 's', name: 'Orsa', type: 'character-skills', character: 'orsa', skills: 'Strength d8' })
+    expect(check(cards()).words.frame).not.toContain('Strength')
+    const de = emptyTranslation()
+    de.words.strength = 'Stärke'
+    const { frame } = check([skills], de).words
+    expect(frame.map((w) => w.toLowerCase())).toContain('wisdom')
+    expect(frame.map((w) => w.toLowerCase())).not.toContain('strength')
+  })
+
+  it('every frame word it asks for can be typed in', () => {
+    const all = new Set(FRAME_WORDS.flatMap((g) => g.words.map((w) => w.toLowerCase())))
+    const list = ['character-front', 'character-skills', 'character-role', 'character-role-alt-front', 'character-role-alt', 'location', 'story-bane'].map((type) => blankCard({ name: 'X', type, character: type.includes('character') ? (type.includes('alt') ? 'b' : 'a') : '' }))
+    expect(setWords(list, '2e').frame.filter((w) => !all.has(w.toLowerCase()))).toEqual([])
+  })
+
+  it('does not ask for frame words in first edition', () => {
+    expect(check(cards(), emptyTranslation(), '1e').words.frame).toEqual([])
+  })
+})

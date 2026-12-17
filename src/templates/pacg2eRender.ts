@@ -1,3 +1,4 @@
+import { frameWord } from '../frameWords'
 import type { Card, Settings } from '../types'
 import { cardBottomLine } from '../bottomLine'
 import { defaultCheckLabel, isArtOnPaper, storyBaneKind } from '../cardTypes'
@@ -368,6 +369,7 @@ function isNoneCheck(skills: string[], difficulty: string) {
 }
 
 export function renderPacg2eCard(ctx: CanvasRenderingContext2D, card: Card, settings: Settings, o: Pacg2eRenderOptions) {
+  const printed = (word: string) => frameWord(settings.frameWords, word).toUpperCase()
   const s = o.pxPerMm
   const b = o.bleedMm
   let kx = settings.cardWidthMm / PACG2E.widthMm
@@ -447,8 +449,8 @@ export function renderPacg2eCard(ctx: CanvasRenderingContext2D, card: Card, sett
 
   const heading = (text: string): Block => ({ kind: 'para', heading: true, runs: [{ text: text.toUpperCase(), bold: true, italic: false }] })
   const blocks: Block[] = def.sections
-    ? LOCATION_SECTIONS.flatMap((section) => [heading(section.heading), ...parseBlocks(card[section.key])])
-    : [heading(def.powersLabel ?? 'Powers'), ...parseBlocks(card.powers)]
+    ? LOCATION_SECTIONS.flatMap((section) => [heading(printed(section.heading)), ...parseBlocks(card[section.key])])
+    : [heading(printed(def.powersLabel ?? 'Powers')), ...parseBlocks(card.powers)]
   if (def.sections && card.powers.trim()) blocks.push({ kind: 'gap' }, ...parseBlocks(card.powers))
   const headerBlocks = characterHeaderBlocks(card.handSize, card.proficiencies)
   if (def.skills || (def.role && !def.role.header)) blocks.unshift(...headerBlocks)
@@ -922,7 +924,7 @@ export function renderPacg2eCard(ctx: CanvasRenderingContext2D, card: Card, sett
   }
 
   const level = card.level.trim()
-  const typeText = def.typeLabel ? [def.typeLabel, level].filter(Boolean).join(' ') : ''
+  const typeText = def.typeLabel ? [printed(def.typeLabel), level].filter(Boolean).join(' ') : ''
   if (def.roster) {
     const [left, , right] = def.name
     label(card.name.toUpperCase(), [left, 0, right, 0], { capMm: def.roster.title.capMm, baselineMm: def.roster.title.baseline, align: 'center', shadow: true })
@@ -939,15 +941,15 @@ export function renderPacg2eCard(ctx: CanvasRenderingContext2D, card: Card, sett
 
   const bar = { capMm: LABEL_CAP_MM, baselineMm: LABEL_BASELINE_MM }
   if (rows.length) {
-    const checkLabel = card.checkLabel || defaultCheckLabel(card.type) || 'Check to Acquire'
+    const checkLabel = card.checkLabel || printed(defaultCheckLabel(card.type) || 'Check to Acquire')
     label(checkLabel.toUpperCase(), [LABEL_LEFT_MM, 0, 21.4, 0], bar)
   }
   if (def.subtype) {
     const sub = storyBaneKind(card.subtype)
     const barColor = def.typeBar?.colors[sub.toLowerCase()]
     if (def.typeBar && barColor) fillRect(def.typeBar.rect, barColor)
-    label('TYPE', [def.subtype[0] - 5.6, 0, def.subtype[0], 0], bar)
-    label(sub.toUpperCase(), [def.subtype[0], 0, def.subtype[2] - 0.6, 0], { ...bar, align: 'right' })
+    label(printed('Type'), [def.subtype[0] - 5.6, 0, def.subtype[0], 0], bar)
+    label(printed(sub), [def.subtype[0], 0, def.subtype[2] - 0.6, 0], { ...bar, align: 'right' })
   }
 
   if (checks.length > rows.length && rows.length) overflow = true
@@ -957,11 +959,11 @@ export function renderPacg2eCard(ctx: CanvasRenderingContext2D, card: Card, sett
     const textLeft = row.skill[0] + 0.9
     if (row.difficulty && isNoneCheck(c.skills, c.difficulty)) {
       const noneBar: Rect = [row.skill[0], row.skill[1], row.difficulty[2], row.skill[1] + NONE_BAR_MM]
-      label('NONE', [textLeft, noneBar[1], noneBar[2], noneBar[3]], { capMm: CONNECTOR_CAP_MM })
+      label(printed('None'), [textLeft, noneBar[1], noneBar[2], noneBar[3]], { capMm: CONNECTOR_CAP_MM })
       return
     }
     if (!row.difficulty) {
-      const text = [c.skills.join(' or ').toUpperCase(), c.difficulty].filter(Boolean).join('  ')
+      const text = [c.skills.map((s) => s.toUpperCase()).join(` ${printed('Or')} `), c.difficulty].filter(Boolean).join('  ')
       label(text, [textLeft, row.skill[1], row.skill[2] - 0.4, row.skill[3]], { capMm: SKILL_CAP_MM })
       return
     }
@@ -989,14 +991,14 @@ export function renderPacg2eCard(ctx: CanvasRenderingContext2D, card: Card, sett
   connectors.forEach((connector, i) => {
     const next = checks[i + 1]
     if (!next) return
-    const word = (next.connector || 'THEN').toUpperCase()
+    const word = printed(next.connector || 'Then')
     label(word, [connector[0] + 0.9, connector[1] + 0.15, connector[2], connector[3] + 0.15], { capMm: CONNECTOR_CAP_MM })
   })
 
   const hourLabelShift = def.hourLabel ? def.hourLabel[1] - def.hourLabel[0] : 0
   if (def.hourLabel) {
     const hourLabelBaseline = def.hourLabel[0] + hourShift
-    const hourLabelText = 'WHEN THIS IS THE HOUR'
+    const hourLabelText = printed('When this is the hour')
     const hourLabelMaxW = HOUR_LABEL_RIGHT_MM - (LABEL_LEFT_MM - 0.2)
     const hourCap = Math.min(HOUR_CAP_MM, (HOUR_CAP_MM * hourLabelMaxW) / textWidthMm(hourLabelText, HOUR_CAP_MM))
     label(hourLabelText, [LABEL_LEFT_MM - 0.2, 0, HOUR_LABEL_RIGHT_MM, 0], { capMm: hourCap, baselineMm: hourLabelBaseline })
@@ -1056,15 +1058,15 @@ export function renderPacg2eCard(ctx: CanvasRenderingContext2D, card: Card, sett
     const t = moveTable(def.deckTable, tableMove[0], tableMove[1])
     const cell = { capMm: t.capMm, color: t.ink }
     const labelBox = (y: [number, number]): Rect => [t.label[0] + 0.78, y[0], t.label[1] - 0.3, y[1]]
-    label('DECK SIZE', labelBox(t.header), { capMm: t.capMm, baselineMm: t.header[0] + t.baselineInsetMm + 0.15 })
+    label(printed('Deck size'), labelBox(t.header), { capMm: t.capMm, baselineMm: t.header[0] + t.baselineInsetMm + 0.15 })
     DECK_SIZES.forEach((size, i) => {
       const [c0, c1] = t.columns[i]
-      label(size, [c0, 0, c1, 0], { ...cell, align: 'center', baselineMm: t.header[0] + t.baselineInsetMm + 0.15 })
+      label(printed(size), [c0, 0, c1, 0], { ...cell, align: 'center', baselineMm: t.header[0] + t.baselineInsetMm + 0.15 })
     })
     DECK_TYPES.forEach((type, r) => {
       const row = t.rows[r]
       const baselineMm = row[0] + t.baselineInsetMm
-      label(type.toUpperCase(), labelBox(row), { ...cell, baselineMm })
+      label(printed(type), labelBox(row), { ...cell, baselineMm })
       card.deck[type].forEach((value, i) => {
         const [c0, c1] = t.columns[i]
         label(value.trim(), [c0 + 0.2, 0, c1 - 0.2, 0], { capMm: t.capMm, color: INK, weight: String(TEXT_WEIGHT), align: 'center', baselineMm })
@@ -1074,7 +1076,7 @@ export function renderPacg2eCard(ctx: CanvasRenderingContext2D, card: Card, sett
 
   if (def.skills && skillLines.length) {
     const [headerTop, headerBottom] = def.skills.header
-    label('SKILLS', [SKILLS_LABEL_LEFT_MM, 0, skillsRight, 0], { capMm: SKILLS_HEADER_CAP_MM, baselineMm: (headerTop + headerBottom + SKILLS_HEADER_CAP_MM) / 2 })
+    label(printed('Skills'), [SKILLS_LABEL_LEFT_MM, 0, skillsRight, 0], { capMm: SKILLS_HEADER_CAP_MM, baselineMm: (headerTop + headerBottom + SKILLS_HEADER_CAP_MM) / 2 })
     const right = skillsRight - SKILLS_RIGHT_INSET_MM
     const value = { capMm: SKILLS_CAP_MM, color: INK, weight: String(TEXT_WEIGHT) }
     for (const line of skillLines) {
@@ -1100,8 +1102,8 @@ export function renderPacg2eCard(ctx: CanvasRenderingContext2D, card: Card, sett
     const headerBaseline = (t.header[0] + t.header[1] + cap) / 2 + deckShift
     const left = t.label[0] + CHARACTER_DECK_LABEL_LEFT_MM
     const right = t.label[1] - CHARACTER_DECK_RIGHT_INSET_MM
-    label('DECK LIST', [left, 0, right, 0], { capMm: cap, baselineMm: headerBaseline })
-    const favored = ['FAVORED CARD:', card.favoredCard.trim().toUpperCase()].filter(Boolean).join(' ')
+    label(printed('Deck list'), [left, 0, right, 0], { capMm: cap, baselineMm: headerBaseline })
+    const favored = [`${printed('Favored card')}:`, card.favoredCard.trim().toUpperCase()].filter(Boolean).join(' ')
     label(favored, [left + 12, 0, right, 0], { capMm: cap, align: 'right', baselineMm: headerBaseline })
     CHARACTER_DECK_TYPES.forEach((type, r) => {
       const row = t.rows[r]
@@ -1118,7 +1120,7 @@ export function renderPacg2eCard(ctx: CanvasRenderingContext2D, card: Card, sett
         label(feat, [textLeft, 0, right, 0], value)
       })
     })
-    if (cohort) label(`COHORT: ${cohort.toUpperCase()}`, [left, 0, right, 0], { capMm: cap, align: 'right', baselineMm: headerBaseline - deckShift })
+    if (cohort) label(`${printed('Cohort')}: ${cohort.toUpperCase()}`, [left, 0, right, 0], { capMm: cap, align: 'right', baselineMm: headerBaseline - deckShift })
   }
 
   if (wildcard) drawWildcardText(wildcard)
@@ -1136,13 +1138,13 @@ export function renderPacg2eCard(ctx: CanvasRenderingContext2D, card: Card, sett
     const hand: Block = {
       kind: 'para',
       runs: [
-        { text: 'HAND SIZE', bold: true, italic: false },
+        { text: printed('Hand size'), bold: true, italic: false },
         ...values.flatMap((text, i) => [{ text: '', bold: false, italic: false, gapEm: i ? HAND_SIZE_FEAT_GAP_EM : HAND_SIZE_GAP_EM }, { text, bold: false, italic: false }]),
       ],
     }
     const list: Block[] = [hand]
     const items = proficiencies.split(/[,;]/).map((p) => p.trim()).filter(Boolean)
-    if (items.length) list.push({ kind: 'para', runs: [{ text: 'PROFICIENCIES', bold: true, italic: false }] })
+    if (items.length) list.push({ kind: 'para', runs: [{ text: printed('Proficiencies'), bold: true, italic: false }] })
     const unbreakable = (item: string) => parseInline(item).map((run) => ({ ...run, text: run.text.replace(/\s+/g, NO_BREAK_SPACE) }))
     if (items.length) {
       list.push({

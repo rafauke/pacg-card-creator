@@ -1,6 +1,8 @@
 import type { WildcardEntry } from './wildcard'
 import type { Roster } from './roster'
 import type { SpecialTrait } from './specialTrait'
+import type { Translations } from './translation'
+import type { FrameWords } from './frameWords'
 
 export interface Card {
   id: string
@@ -79,6 +81,7 @@ export interface Settings {
   setIconY: number
   setIconRotation: number
   journalId: string
+  frameWords?: FrameWords
 }
 
 export interface TraitNote {
@@ -93,6 +96,7 @@ export interface Project {
   cards: Card[]
   images: Record<string, string>
   traits: TraitNote[]
+  translations: Translations
 }
 
 export const PAPER_MM: Record<PaperSize, { w: number; h: number; label: string }> = {

@@ -2,7 +2,8 @@ import { EMBER_CROWN_CARDS } from '../src/demoSet'
 import { highlightStorybook } from '../src/storybook/highlight'
 import { describe, expect, it } from 'vitest'
 import { inline, pageIndexForLine, pageMarkup, parseJournalFull, parseStorybook, parseStorybookFull } from '../src/storybook/markdown'
-import { adjustSpacing, appendBackCover, placeImage, prependCover } from '../src/storybook/editing'
+import { adjustSpacing, appendBackCover, insertAfterCover, placeImage, prependCover } from '../src/storybook/editing'
+import { CREDITS_PAGE, HAS_CREDITS } from '../src/storybook/credits'
 import type { SpacingKey } from '../src/storybook/spacing'
 import { SAMPLE_JOURNAL, SAMPLE_STORYBOOK } from '../src/storybook/sample'
 import { entryNames, numberEntries, parseKeywords } from '../src/storybook/journal'
@@ -82,10 +83,12 @@ describe('storybook markdown', () => {
 
   it('renders the sample', () => {
     const pages = parseStorybook(SAMPLE_STORYBOOK)
-    expect(pages).toHaveLength(10)
+    expect(pages).toHaveLength(11)
     expect(pages[0].kind).toBe('cover')
-    expect(pages[9].kind).toBe('backcover')
-    expect(pages.slice(1, 9).map((p) => p.header)).toEqual([
+    expect(pages[1].html).toContain('<h2>Credits</h2>')
+    expect(pages[10].kind).toBe('backcover')
+    for (const [, title, page] of SAMPLE_STORYBOOK.matchAll(/\| (.+) \*\(page (\d+)\)\*/g)) expect(pages[Number(page) - 1].html).toContain(title)
+    expect(pages.slice(2, 10).map((p) => p.header)).toEqual([
       ...Array(2).fill('Adventure Path: The Ember Crown'),
       ...Array(2).fill('Adventure 1: Ashes on the Road'),
       ...Array(2).fill('Adventure 2: The Ledger War'),
@@ -275,6 +278,31 @@ describe('storybook editing', () => {
   it('prepends a cover page and appends a back cover page', () => {
     expect(prependCover('\n\n# Hi', ':::cover\nT\n:::\n').text).toBe(':::cover\nT\n:::\n\n\\page\n\n# Hi')
     expect(appendBackCover('# Hi\n\n', ':::backcover\n:::\n').text).toBe('# Hi\n\n\\page\n\n:::backcover\n:::\n')
+  })
+})
+
+describe('credits page', () => {
+  const block = '## Credits\n'
+  const cover = ':::cover\nT\n:::'
+
+  it('goes right after the cover', () => {
+    const edit = insertAfterCover(`${cover}\n\n\\page\n\n# Hi`, block)
+    expect(edit.text).toBe(`${cover}\n\n\\page\n\n## Credits\n\n\\page\n\n# Hi`)
+    expect(edit.text.slice(edit.caret).startsWith(block)).toBe(true)
+    expect(insertAfterCover(cover, block).text).toBe(`${cover}\n\n\\page\n\n## Credits\n`)
+    expect(insertAfterCover(`${cover}\n:::entry a\nText\n:::`, block).text).toBe(`${cover}\n\n\\page\n\n## Credits\n\n\\page\n\n:::entry a\nText\n:::`)
+  })
+
+  it('is the first page without a cover', () => {
+    expect(insertAfterCover('# Hi', block).text).toBe('## Credits\n\n\\page\n\n# Hi')
+    expect(insertAfterCover('', block).text).toBe(block)
+  })
+
+  it('leaves the header of the next pages alone', () => {
+    const { pages, warnings } = parseStorybookFull(insertAfterCover(`${cover}\n\\page\nText`, CREDITS_PAGE).text)
+    expect(pages.map((p) => p.header)).toEqual(['', '', ''])
+    expect(warnings).toEqual([])
+    expect(HAS_CREDITS.test(CREDITS_PAGE)).toBe(true)
   })
 })
 

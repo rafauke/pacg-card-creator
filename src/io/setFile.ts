@@ -1,6 +1,6 @@
 import JSZip from 'jszip'
 import type { Project } from '../types'
-import { parseProjectJson, type ParsedProject } from './project'
+import { parseProjectJson, stampVersion, type ParsedProject } from './project'
 import { EXT_FOR_MIME, mimeOfDataUrl } from './images'
 import { isImageRef, type ReadImage } from './imageStore'
 import { addJournalToZip, journalFromZip, type Storybook } from '../storybook/file'
@@ -48,7 +48,7 @@ export async function setToZip(project: Project, journal: Storybook | null = nul
   const zip = new JSZip()
   if (journal) await addJournalToZip(zip, journal, new Date(), readImage)
   const { linked, imageFiles } = await addImagesToZip(zip, project.images, readImage)
-  const json = { ...project, images: linked, imageFiles }
+  const json = { ...stampVersion(project), images: linked, imageFiles }
   zip.file(SET_JSON, JSON.stringify(json, null, 2), { compression: 'DEFLATE' })
   return zip.generateAsync({ type: 'uint8array' })
 }

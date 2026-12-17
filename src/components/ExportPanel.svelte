@@ -8,6 +8,11 @@
   import { numberedCards } from '../cards'
   import { cardJournal, journal } from '../storybook/state.svelte'
   import { resolveCardsRefs } from '../journalRefs'
+  import { untrack } from 'svelte'
+  import { snapshotCards } from '../projectSnapshot.svelte'
+  import { checkSummary, checkTranslation, setWords } from '../translationCheck'
+  import TranslationCheckDialog from './TranslationCheckDialog.svelte'
+  import { inLanguage, languageSlug, LANGUAGES_ENABLED, ORIGINAL_LANGUAGE } from '../translation'
   import { KIND_NOUN, sheetGroups } from '../characterLink'
   import { backPairs } from '../cardBack'
   import { templateFor, templatesOf } from '../templates'
@@ -51,12 +56,24 @@
     overrideSize = false
   }
 
-  const setSlug = () => slug(app.project.name)
+  const languages = $derived(LANGUAGES_ENABLED ? Object.keys(app.project.translations) : [])
+  let printLanguage = $derived(app.setId && languages.includes(app.language) ? app.language : ORIGINAL_LANGUAGE)
+  let checkDialog: TranslationCheckDialog
+  const printCheck = $derived.by(() => {
+    const language = printLanguage
+    if (language === ORIGINAL_LANGUAGE || !app.sets) return null
+    return untrack(() => {
+      const cards = snapshotCards(app.project)
+      return checkTranslation(cards, setWords(cards, setEdition()), $state.snapshot(app.project.translations[language]))
+    })
+  })
+  const printTranslation = () => (printLanguage === ORIGINAL_LANGUAGE ? undefined : $state.snapshot(app.project.translations[printLanguage]))
+
+  const setSlug = () => slug(app.project.name) + (printLanguage === ORIGINAL_LANGUAGE ? '' : `-${languageSlug(printLanguage)}`)
   const bleedTag = () => (s.exportBleed ? '-bleed' : '')
   const exporters = () => import('../export/exporters')
   const snap = () => {
-    const all = $state.snapshot(app.project.cards)
-    const settings = $state.snapshot(app.project.settings)
+    const { cards: all, settings } = inLanguage($state.snapshot(app.project.cards), $state.snapshot(app.project.settings), printTranslation())
     const journal = cardJournal()
     return { cards: resolveCardsRefs(numberedCards(all, all, settings.showCardNumbers), journal), all: resolveCardsRefs(all, journal), settings, images: app.project.images }
   }
@@ -66,7 +83,7 @@
       const card = selectedCard()
       if (!card) return
       const { all, settings, images } = snap()
-      const [one] = resolveCardsRefs(numberedCards([$state.snapshot(card)], all, settings.showCardNumbers), cardJournal())
+      const [one] = resolveCardsRefs(numberedCards(all.filter((c) => c.id === card.id), all, settings.showCardNumbers), cardJournal())
       downloadBlob(await (await exporters()).cardPng(one, settings, images, s.exportBleed), `${setSlug()}-card-${slug(card.name)}${bleedTag()}.png`)
     })
 
@@ -102,16 +119,34 @@
       const { all, settings, images } = snap()
       const ids = new Set(scope === 'one' ? [selectedGroup?.id] : groups.map((g) => g.id))
       const order = groups.map((g) => g.id)
-      const picked = sheetGroups(all).filter((g) => ids.has(g.id)).sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id))
-      if (!picked.length) return
-      const front = picked[0].front ?? picked[0].altFront
+      const chosen = sheetGroups(all).filter((g) => ids.has(g.id)).sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id))
+      if (!chosen.length) return
+      const front = chosen[0].front ?? chosen[0].altFront
       const footer = cardBottomLine(front, settings)
       const { characterSheetsPdf } = await import('../sheet/pdf')
-      const blob = await characterSheetsPdf(picked, { paper: settings.paper, images, footer }, onProgress)
+      const blob = await characterSheetsPdf(chosen, { paper: settings.paper, images, footer, words: settings.frameWords }, onProgress)
       if (open) window.open(URL.createObjectURL(blob), '_blank')
-      else downloadBlob(blob, `${setSlug()}-characters-${settings.paper}-${scope === 'one' ? slug(picked[0].name) : 'all'}.pdf`)
+      else downloadBlob(blob, `${setSlug()}-characters-${settings.paper}-${scope === 'one' ? slug(chosen[0].name) : 'all'}.pdf`)
     })
 </script>
+
+{#snippet languagePicker(id: string)}
+  {#if languages.length}
+    <div class="field">
+      <label for={id}>Print in</label>
+      <select {id} value={printLanguage} onchange={(e) => (printLanguage = e.currentTarget.value)}>
+        {#each [ORIGINAL_LANGUAGE, ...languages] as l (l)}<option value={l}>{l}</option>{/each}
+      </select>
+      {#if printCheck?.ready}
+        <div class="hint">Everything in {printLanguage} is translated.</div>
+      {:else if printCheck}
+        <div class="warn">{checkSummary(printCheck)}. What's missing prints in English. <button class="check-link" onclick={() => checkDialog.open()}>Check translations</button></div>
+      {/if}
+    </div>
+  {/if}
+{/snippet}
+
+<TranslationCheckDialog bind:this={checkDialog} />
 
 <section class="app-panel">
   <h2>Set settings</h2>
@@ -264,6 +299,7 @@
 
 <section class="app-panel">
   <h2>Export</h2>
+  {@render languagePicker('language-export')}
   <div class="opts">
     <label class="check"><input type="checkbox" bind:checked={app.project.settings.exportBleed} /> include bleed (PNG / card PDF)</label>
     <label class="check"><input type="checkbox" bind:checked={app.project.settings.exportCopies} /> repeat by copies (PDFs)</label>
@@ -285,6 +321,7 @@
 
 <section class="app-panel">
   <h2>3x3 print sheet</h2>
+  {@render languagePicker('language-grid')}
   <div class="row">
     <div class="field">
       <label for="paper">Paper</label>
@@ -318,6 +355,7 @@
 
 <section class="app-panel">
   <h2>Character sheets</h2>
+  {@render languagePicker('language-sheets')}
   <div class="field">
     <label for="sheet-paper">Paper</label>
     <select id="sheet-paper" bind:value={app.project.settings.paper}>
@@ -341,6 +379,8 @@
 </section>
 
 <style>
+  .check-link { padding: 0; border: none; background: none; color: var(--accent); font-size: inherit; font-weight: 600; }
+  .check-link:hover:not(:disabled) { background: none; text-decoration: underline; }
   .opts { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-bottom: 10px; }
   .buttons { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 6px; }
   .intro { margin: 0 0 10px; }

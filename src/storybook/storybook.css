@@ -112,7 +112,7 @@
 .sb-page p { margin: 0; text-align: justify; hyphens: auto; text-wrap: pretty; widows: 2; orphans: 2; }
 .sb-page p + p { text-indent: 1.2em; }
 .sb-page ul { margin: 0.5mm 0 1mm; padding-left: 4mm; }
-.sb-page li { margin: 0; }
+.sb-page li { margin: 0; overflow-wrap: anywhere; }
 
 .sb-page .box {
   display: inline-block;

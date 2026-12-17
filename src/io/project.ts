@@ -9,9 +9,15 @@ import { parseWildcard } from '../wildcard'
 import { parseRoster } from '../roster'
 import { parseSpecialTraits } from '../specialTrait'
 import { parseTraitNotes } from '../traits'
+import { parseTranslations, type Translations } from '../translation'
 import { refuseNewerVersion } from './formatVersion'
 
-export const SET_VERSION = 1
+export const SET_VERSION = 2
+const VERSION_WITHOUT_LANGUAGES = 1
+
+export function stampVersion<T extends { translations?: Translations }>(project: T): T & { version: number } {
+  return { ...project, version: Object.keys(project.translations ?? {}).length ? SET_VERSION : VERSION_WITHOUT_LANGUAGES }
+}
 
 export interface ParsedProject {
   name?: string
@@ -19,10 +25,11 @@ export interface ParsedProject {
   settings?: Settings
   images: Record<string, string>
   traits: TraitNote[]
+  translations?: Translations
 }
 
 export function emptyProject(name: string, settings: Settings = DEFAULT_SETTINGS): Project {
-  return { version: SET_VERSION, name, settings: { ...settings }, cards: [], images: {}, traits: [] }
+  return { version: VERSION_WITHOUT_LANGUAGES, name, settings: { ...settings }, cards: [], images: {}, traits: [], translations: {} }
 }
 
 function withSettingDefaults(stored: (Partial<Settings> & { style?: string }) | undefined): Settings {
@@ -57,14 +64,14 @@ export function normalizeStoredProject(raw: unknown, fallbackName: string): Proj
   if (!Array.isArray((raw as Project).cards)) return null
   const p = raw as Partial<Project>
   const lifted = liftSharedSetMark(p.cards!.map(normalizeStoredCard), withSettingDefaults(p.settings), p.settings)
-  return {
-    version: SET_VERSION,
+  return stampVersion({
     name: (typeof p.name === 'string' && p.name.trim()) || fallbackName,
     settings: lifted.settings,
     cards: lifted.cards,
     images: p.images ?? {},
     traits: parseTraitNotes(p.traits),
-  }
+    translations: parseTranslations(p.translations),
+  })
 }
 
 function cardsFromRecords(records: unknown[]): Card[] {
@@ -83,16 +90,17 @@ export function parseProjectJson(text: string): ParsedProject {
     const cards = cardsFromRecords(rawCards)
     const images = obj.images && typeof obj.images === 'object' ? (obj.images as Record<string, string>) : {}
     const traits = parseTraitNotes(obj.traits)
+    const translations = parseTranslations(obj.translations)
     const name = typeof obj.name === 'string' && obj.name.trim() ? obj.name.trim() : undefined
-    if (!obj.settings || typeof obj.settings !== 'object') return { name, cards, images, traits }
+    if (!obj.settings || typeof obj.settings !== 'object') return { name, cards, images, traits, translations }
     const stored = obj.settings as Partial<Settings>
     const lifted = liftSharedSetMark(cards, withSettingDefaults(stored), stored)
-    return { name, cards: lifted.cards, settings: lifted.settings, images, traits }
+    return { name, cards: lifted.cards, settings: lifted.settings, images, traits, translations }
   }
   throw new Error('JSON must be an array of cards or an object with a "cards" array')
 }
 
 export function projectToJson(p: Project, includeImages: boolean): string {
-  const out: Project = includeImages ? p : { ...p, images: {} }
+  const out: Project = stampVersion(includeImages ? p : { ...p, images: {} })
   return JSON.stringify(out, null, 2)
 }

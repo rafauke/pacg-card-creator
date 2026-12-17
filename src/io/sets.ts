@@ -1,7 +1,7 @@
 import type { Project } from '../types'
 import type { ImageStore } from './imageStore'
 import { isNewerVersion, NewerVersionError, refuseNewerVersion } from './formatVersion'
-import { emptyProject, normalizeStoredProject, SET_VERSION } from './project'
+import { emptyProject, normalizeStoredProject, SET_VERSION, stampVersion } from './project'
 
 export interface SetMeta {
   id: string
@@ -90,7 +90,7 @@ export class SetStore {
 
   async save(id: string, project: Project): Promise<SetMeta[]> {
     const { images, records } = await this.images.split(project.images)
-    await this.store.setMany([...records, [setKey(id), { ...project, images }]])
+    await this.store.setMany([...records, [setKey(id), { ...stampVersion(project), images }]])
     const meta: SetMeta = { id, name: project.name, updatedAt: Date.now(), cards: project.cards.length, ...(project.settings?.template ? { template: project.settings.template } : {}), ...(project.settings?.journalId ? { journalId: project.settings.journalId } : {}) }
     const list = await this.list()
     const i = list.findIndex((m) => m.id === id)

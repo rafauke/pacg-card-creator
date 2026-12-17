@@ -1,3 +1,5 @@
+import { CREDITS_PAGE } from './credits'
+
 export const SAMPLE_STORYBOOK_NAME = 'Demo: The Ember Crown'
 export const SAMPLE_JOURNAL_NAME = 'Demo: The Ember Crown Journal'
 
@@ -6,6 +8,9 @@ Storybook: The Ember Crown
 A short Adventure Path for 1-4 characters
 :::
 
+\\page
+
+${CREDITS_PAGE}
 \\page
 
 # Adventure Path: The Ember Crown
@@ -35,8 +40,8 @@ The Harrow suit is Keys. Add 1d4 to Dexterity non-combat checks.
 :::
 
 :::table Complete These Scenarios in This Order: | N | H | L
-**1A** | The Burning Mill *(page 4)*
-**1B** | The Watchtower Cellar *(page 5)*
+**1A** | The Burning Mill *(page 5)*
+**1B** | The Watchtower Cellar *(page 6)*
 :::
 
 :::reward Adventure Reward
@@ -56,8 +61,8 @@ The Harrow suit is Hammers. Add 1d4 to Strength combat checks.
 :::
 
 :::table Complete These Scenarios in This Order: | N | H | L
-**2A** | The Ledger Market *(page 6)*
-**2B** | Corvin's Debtors *(page 7)*
+**2A** | The Ledger Market *(page 7)*
+**2B** | Corvin's Debtors *(page 8)*
 :::
 
 :::reward Adventure Reward
@@ -73,8 +78,8 @@ The Harrow suit is Crowns. Add 1d4 to Charisma non-combat checks.
 :::
 
 :::table Complete These Scenarios in This Order: | N | H | L
-**3A** | The Road North *(page 8)*
-**3B** | The Cinder Gate *(page 9)*
+**3A** | The Road North *(page 9)*
+**3B** | The Cinder Gate *(page 10)*
 :::
 
 :::reward Adventure Reward

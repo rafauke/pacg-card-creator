@@ -56,7 +56,7 @@ export const HELP_TOPICS: HelpTopic[] = [
 <ul>
   <li><strong>Snippet buttons</strong> (Scenario, Story banes, Locations, Reward, Entry...) insert a ready block at the cursor. Edit the placeholder text after.</li>
   <li><strong>Journal ref</strong>, <strong>Use keyword</strong> and <strong>Card</strong> put the brackets at the cursor and open a list to pick from. See below.</li>
-  <li><strong>Cover</strong> and <strong>Back cover</strong> add a cover page. They grey out once the book has one.</li>
+  <li><strong>Cover</strong> and <strong>Back cover</strong> add a cover page, <strong>Credits</strong> adds a <a data-topic="credits">credits page</a>. They grey out once the book has one.</li>
   <li><strong>Images</strong>: the strip of thumbnails. See <a data-topic="images">Adding images</a>.</li>
 </ul>
 <p>Type <code>[[</code>, <code>{{</code> or <code>&lt;&lt;</code> and a list of journal entries, keywords or cards opens. Keep typing to filter it, move with the arrow keys, pick with Enter, Tab or a click. Esc closes it and Ctrl+Space opens it again, also inside a finished reference. Card text has the same lists for entries and keywords.</p>
@@ -100,6 +100,7 @@ export const HELP_TOPICS: HelpTopic[] = [
 <table>
   <tr><th>Where</th><th>What's in it</th></tr>
   <tr><td>Name of the set</td><td>Switch to another set or make a <strong>new</strong> one. The <strong>demos</strong> are added as new sets too, to look at or start from.</td></tr>
+  <tr><td>Language</td><td>Translate the set's cards. See <a data-topic="card-languages">Languages</a>.</td></tr>
   <tr><td>Overview</td><td>What's in the set, in numbers. See <a data-topic="card-overview">Overview of a set</a>.</td></tr>
   <tr><td>Traits</td><td>The set's traits with your notes. See <a data-topic="card-traits">Traits</a>.</td></tr>
   <tr><td>Import</td><td><strong>Add cards</strong> from a CSV or JSON file to the set, or <strong>Replace all cards</strong> with the ones in the file. See <a data-topic="card-csv">CSV</a>. <strong>Add images</strong> adds art to the set's image library without placing it. <strong>Set file</strong> opens a saved <code>.zip</code> (or an older <code>.json</code>) as a new set.</td></tr>
@@ -332,6 +333,29 @@ Dexterity d6 +1 +2</code></pre>
 `,
   },
   {
+    id: 'card-languages',
+    group: 'Cards',
+    title: 'Languages',
+    html: html`
+<p>A set can have its cards in more than one language. The English cards are the original. A language only holds words, so a translated card always has the same traits, checks and numbers.</p>
+<ol>
+  <li>Click <strong>Language</strong> in the second bar of the toolbar, then <strong>Add language</strong>. Type any name.</li>
+  <li>Pick a card. The English text is above each field; type the translation below it.</li>
+  <li>Switch back to English in the same menu to change the cards themselves.</li>
+</ol>
+<ul>
+  <li><strong>Traits, skills and words on the frame</strong> are translated once for the whole set. They're under the card's texts, in <strong>Traits</strong>, and in <strong>Words</strong>.</li>
+  <li>Anything you leave empty prints in English.</li>
+  <li><strong>The English text changed</strong> means the card was edited after you translated it. Update the translation, or click <strong>Still right</strong>.</li>
+  <li><strong>Numbers differ</strong> means a number or a die isn't the same as in English. It's only a hint.</li>
+  <li><strong>Check translations</strong> shows what's missing in every language before you print. Click a number to see those cards or words. If a word is the same in both languages, type it in to mark it as done.</li>
+</ul>
+<p>To print or export a language, pick it under <strong>Print in</strong>. See <a data-topic="card-export">Printing and export</a>.</p>
+<p>A set file and a backup hold every language. Copying cards from another set brings their translations along. A CSV holds only the English cards.</p>
+<p>Attribute names and the rows of a character's deck stay English on the cards, and so do first edition frames. Storybooks and journals have no languages.</p>
+`,
+  },
+  {
     id: 'card-export',
     group: 'Cards',
     title: 'Printing and export',
@@ -344,6 +368,7 @@ Dexterity d6 +1 +2</code></pre>
   <tr><td>Character sheets</td><td>One A4 or Letter page per linked character: the front's deck list, description and art, the skills card, and 2 roles. More roles go on extra pages; alt roles get a page of their own. Text shrinks to fit. Download or print the selected card's character, or all of them at once.</td></tr>
 </table>
 <ul>
+  <li><strong>Print in</strong> shows up when the set has <a data-topic="card-languages">languages</a>. It picks the language for every export, and tells you if something isn't translated yet.</li>
   <li><strong>include bleed</strong> adds the bleed area to PNGs and the card PDF. Off by default; print shops usually want it on.</li>
   <li><strong>repeat by copies</strong> prints each card as many times as its Copies field. Off by default. Both settings are saved with the set.</li>
   <li>In the PDFs, cards with something on the back come first, each page followed by its back page. One-sided cards come after them, without back pages. The line under the button says which pages to print double-sided; printing the whole file double-sided would put one-sided cards on each other's backs.</li>
@@ -363,7 +388,7 @@ Dexterity d6 +1 +2</code></pre>
   <li><strong>Import</strong> &gt; <strong>Add cards</strong> keeps the cards already in the set, <strong>Replace all cards</strong> doesn't. A file with cards of the other edition is refused.</li>
 </ol>
 <p><code>type</code> must be one of the <a data-topic="card-types">card types</a>, like <code>weapon</code> or <code>story-bane</code>. Unknown types are reported after import. <code>back</code> is the name of the card to print on the back; add the type if two cards share the name: <code>Watchtower|location</code>. Traits are split by <code>;</code>. <code>image</code> is a library file name or a link.</p>
-<p><strong>Save</strong> &gt; <strong>CSV</strong> writes the set back out, so you can round-trip through a spreadsheet. CSV doesn't hold images; use <strong>Save</strong> &gt; <strong>Set file</strong> for a full backup.</p>
+<p><strong>Save</strong> &gt; <strong>CSV</strong> writes the set back out, so you can round-trip through a spreadsheet. If the set has <a data-topic="card-languages">languages</a>, the file has an <code>id</code> column at the end; leave it as it is, so your translations find their cards again. CSV doesn't hold images; use <strong>Save</strong> &gt; <strong>Set file</strong> for a full backup.</p>
 `,
   },
   {
@@ -590,6 +615,18 @@ A few lines about the adventure.
   <li>Drop the image onto the <code>:::cover</code> line to swap it in.</li>
 </ul>
 <p>Journals take covers the same way.</p>
+`,
+  },
+  {
+    id: 'credits',
+    group: 'Images and covers',
+    title: 'Credits and licensed art',
+    html: html`
+<p>Click <strong>Credits</strong> above the text. It adds a page right after the cover, or as the first page if there is no cover, filled with examples. Change the ones you need and delete the rest. It's ordinary text: a <a data-topic="tables">table</a> for who made the book and a list for other people's work.</p>
+<h3>Art under a license like CC BY</h3>
+<p>Write one list line for each work:</p>
+<pre><code>- *Title of the Work* by Author Name, example.com/work. CC BY 4.0, creativecommons.org/licenses/by/4.0. Cropped and recolored.</code></pre>
+<p>CC BY asks for the author, where the work is from, the license with a link, and whether you changed it. Check the license of each work; some don't allow changes or selling.</p>
 `,
   },
   {

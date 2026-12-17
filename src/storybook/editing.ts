@@ -8,6 +8,7 @@ export interface Edit {
   anchor?: number
 }
 
+const COVER_LINE = /^\s*:::\s*cover\b/i
 const IMAGE_LINE = /^(\s*:::\s*(?:art|cover|backcover)\b)(.*)$/i
 
 export function insertBlock(text: string, caret: number, block: string, end = caret): Edit {
@@ -40,6 +41,18 @@ export function appendBackCover(text: string, block: string): Edit {
   const base = text.replace(/\s+$/, '')
   const next = `${base}${base ? '\n\n' : ''}\\page\n\n${block}`
   return { text: next, caret: next.length }
+}
+
+export function insertAfterCover(text: string, block: string): Edit {
+  const lines = text.split('\n')
+  const cover = lines.findIndex((l) => COVER_LINE.test(l))
+  const close = cover < 0 ? -1 : lines.findIndex((l, i) => i > cover && DIRECTIVE_CLOSE.test(l.trim()))
+  const before = lines.slice(0, close + 1).join('\n').trimEnd()
+  const rest = lines.slice(close + 1).join('\n').trimStart()
+  const head = `${before ? `${before}\n\n\\page\n\n` : ''}${block}`
+  const startsPage = PAGE_BREAK.test(rest.split('\n')[0].trim())
+  const tail = rest && !startsPage ? `\\page\n\n${rest}` : rest
+  return { text: tail ? `${head}\n${tail}` : head, caret: head.length - block.length }
 }
 
 const LINE_BY_LINE_BLOCKS = new Set(['table', 'choices', 'keywords', 'cover'])

@@ -14,7 +14,7 @@ import { formatBytes, prepareImages, resizeSummary } from './io/images'
 import { imageLibrary } from './io/imageLibrary'
 import { protectAfterEdit } from './io/storageProtection'
 import { moveToIndex, sortCards, SORT_MODES, type SortMode } from './order'
-import { importCards } from './io/importCards'
+import { importCards, withFreeIds } from './io/importCards'
 import { KIND_NOUN, duplicateCharacter, groupMembers, isLinkable, linkCharactersByName, linkKind, linkUnlinkedDemoCharacters } from './characterLink'
 import { EMBER_CROWN_CARDS } from './demoSet'
 import { FIRST_EDITION_DEMO_MARK, FIRST_EDITION_DEMO_NAME, firstEditionDemoCards } from './firstEditionDemo'
@@ -25,6 +25,7 @@ import { askDeleteUnreadable } from './askUnreadable'
 import { SET_JSON } from './io/setFile'
 import { plural } from './plural'
 import { snapshotProject } from './projectSnapshot.svelte'
+import { bringTranslations, copyTexts, emptyTranslation, LANGUAGES_ENABLED, ORIGINAL_LANGUAGE, sameCards, wordKey, type Translation, type Translations } from './translation'
 import { addTraits, cleanTraitName, listTraits, mergeTraitNotes, renameInDictionary, renameOnCard, traitKey } from './traits'
 
 const store = new SetStore({ get, set, del, setMany }, newId, imageLibrary)
@@ -34,14 +35,56 @@ export interface PickedCards {
   ids: string[]
 }
 
-export const app = $state<{ project: Project; selectedId: string | null; status: string; setId: string; sets: SetMeta[]; picked: PickedCards | null }>({
+export const app = $state<{ project: Project; selectedId: string | null; status: string; setId: string; sets: SetMeta[]; picked: PickedCards | null; language: string }>({
   project: emptyProject(DEFAULT_SET_NAME),
   selectedId: null,
   status: '',
   setId: '',
   sets: [],
   picked: null,
+  language: '',
 })
+
+export function currentTranslation(): Translation | undefined {
+  return LANGUAGES_ENABLED ? app.project.translations[app.language] : undefined
+}
+
+function knownLanguage(name: string): string | undefined {
+  return [ORIGINAL_LANGUAGE, ...Object.keys(app.project.translations)].find((l) => wordKey(l) === wordKey(name))
+}
+
+export function pickLanguage(name: string) {
+  app.language = name === ORIGINAL_LANGUAGE ? '' : name
+}
+
+export function addLanguage(name: string) {
+  const known = knownLanguage(name)
+  if (!known) app.project.translations[name] = emptyTranslation()
+  pickLanguage(known ?? name)
+}
+
+export function renameLanguage(from: string, to: string) {
+  const known = knownLanguage(to)
+  if (known && known !== from) {
+    setStatus(`"${known}" is already in this set`)
+    return
+  }
+  app.project.translations = Object.fromEntries(Object.entries(app.project.translations).map(([name, t]) => [name === from ? to : name, t]))
+  app.language = to
+}
+
+export async function removeLanguage(name: string) {
+  const setId = app.setId
+  const confirmed = await askConfirm({
+    title: `Remove ${name} from "${app.project.name}"?`,
+    text: 'This deletes everything translated into it. The English cards stay.',
+    permanent: true,
+    confirmLabel: 'Remove language',
+  })
+  if (!confirmed || setId !== app.setId) return
+  delete app.project.translations[name]
+  app.language = ''
+}
 
 export function pickCards(label: string, ids: string[]) {
   app.picked = { label, ids }
@@ -71,12 +114,19 @@ export function addCard(card: Card = blankCard()) {
   app.selectedId = card.id
 }
 
+function copyTranslations(ids: [string, string][]) {
+  const translations = $state.snapshot(app.project.translations)
+  copyTexts(translations, ids)
+  app.project.translations = translations
+}
+
 export function duplicateCard(id: string) {
   const i = app.project.cards.findIndex((c) => c.id === id)
   if (i < 0) return
   const copy = { ...$state.snapshot(app.project.cards[i]), id: newId() }
   if (!copy.character) copy.name += ' (copy)'
   app.project.cards.splice(i + 1, 0, copy)
+  copyTranslations([[id, copy.id]])
   app.picked = null
   app.selectedId = copy.id
 }
@@ -84,6 +134,8 @@ export function duplicateCard(id: string) {
 export function duplicateCharacterOf(groupId: string) {
   const { cards, copies } = duplicateCharacter($state.snapshot(app.project.cards) as Card[], groupId, newId)
   if (!copies.length) return
+  const members = cards.filter((c) => c.character === groupId && isLinkable(c))
+  copyTranslations(members.map((c, i) => [c.id, copies[i].id]))
   app.project.cards = cards
   app.picked = null
   app.selectedId = copies[0].id
@@ -137,8 +189,12 @@ export function sortSetCards(mode: SortMode) {
   setStatus(`Sorted: ${SORT_MODES.find((m) => m.id === mode)?.label.toLowerCase()}`)
 }
 
-export function replaceCards(cards: Card[], append: boolean) {
+export function replaceCards(read: Card[], append: boolean, translations: Translations = {}) {
   app.picked = null
+  const { cards, ids } = withFreeIds(read, append ? app.project.cards.map((c) => c.id) : [], newId)
+  if (append) app.project.translations = bringTranslations($state.snapshot(app.project.translations), translations, read, ids).translations
+  else if (Object.keys(translations).length) app.project.translations = translations
+  else copyTranslations(sameCards($state.snapshot(app.project.cards) as Card[], cards))
   app.project.cards = append ? [...app.project.cards, ...cards] : cards
   app.selectedId = cards[0]?.id ?? app.project.cards[0]?.id ?? null
 }
@@ -351,7 +407,9 @@ export function importFromSet(from: Project, cardIds: string[]) {
   const wanted = new Set(cardIds)
   const picked = source.cards.filter((c) => wanted.has(c.id)).map((c) => importedCard(c, setEdition()))
   if (!picked.length) return
-  const { cards, images } = importCards(picked, source.images, app.project.images, newId)
+  const { cards, images, ids } = importCards(picked, source.images, app.project.images, newId)
+  const brought = bringTranslations($state.snapshot(app.project.translations), source.translations, picked, ids)
+  app.project.translations = brought.translations
   Object.assign(app.project.images, images)
   app.picked = null
   app.project.cards.push(...cards)
@@ -359,7 +417,7 @@ export function importFromSet(from: Project, cardIds: string[]) {
   app.project.traits = mergeTraitNotes(app.project.traits, source.traits.filter((t) => used.has(traitKey(t.name))))
   app.selectedId = cards[0].id
   const art = Object.keys(images).length
-  setStatus(`Copied ${cards.length} card(s) from "${source.name}"${art ? ` with ${art} image(s)` : ''}`)
+  setStatus(`Copied ${cards.length} card(s) from "${source.name}"${art ? ` with ${art} image(s)` : ''}${brought.languages.length ? `, translated to ${brought.languages.join(', ')}` : ''}`)
 }
 
 export function renameSet(name: string) {

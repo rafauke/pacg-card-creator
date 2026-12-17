@@ -4,7 +4,8 @@
   import { bookSuggestions, type Shelf } from '../storybook/state.svelte'
   import { startRef, suggestRefs } from '../suggest/box.svelte'
   import type { RefKind } from '../suggest/match'
-  import { adjustSpacing, appendBackCover, insertBlock, placeImage, prependCover, type Edit } from '../storybook/editing'
+  import { adjustSpacing, appendBackCover, insertAfterCover, insertBlock, placeImage, prependCover, type Edit } from '../storybook/editing'
+  import { CREDITS_PAGE, HAS_CREDITS } from '../storybook/credits'
   import type { SpacingKey } from '../storybook/spacing'
   import { highlightStorybook } from '../storybook/highlight'
   import { setStatus } from '../state.svelte'
@@ -71,6 +72,7 @@
     backdrop.scrollLeft = area.scrollLeft
   }
   const hasCover = $derived(/^\s*:::\s*cover\b/im.test(shelf.book.markdown))
+  const hasCredits = $derived(HAS_CREDITS.test(shelf.book.markdown))
   const hasBackCover = $derived(/^\s*:::\s*backcover\b/im.test(shelf.book.markdown))
 
   function updateCaret() {
@@ -81,8 +83,8 @@
     const scrollTop = area.scrollTop
     shelf.book.markdown = edit.text
     tick().then(() => {
-      area.focus()
       area.setSelectionRange(edit.anchor ?? edit.caret, edit.caret)
+      area.focus()
       if (keepScroll) area.scrollTop = scrollTop
       updateCaret()
     })
@@ -145,6 +147,7 @@
   <div class="snippets">
     <button disabled={hasCover} title={hasCover ? `This ${shelf.noun} has a cover` : 'Adds a cover as the first page'} onclick={() => apply(prependCover(area.value, COVER_TEXT))}>Cover</button>
     <button disabled={hasBackCover} title={hasBackCover ? `This ${shelf.noun} has a back cover` : 'Adds a back cover as the last page'} onclick={() => apply(appendBackCover(area.value, BACK_COVER))}>Back cover</button>
+    <button disabled={hasCredits} title={hasCredits ? `This ${shelf.noun} has a credits page` : 'Adds a credits page after the cover, with examples to fill in'} onclick={() => apply(insertAfterCover(area.value, CREDITS_PAGE))}>Credits</button>
     {#each SNIPPETS as s (s.label)}
       <button onclick={() => insert(s.text)}>{s.label}</button>
     {/each}

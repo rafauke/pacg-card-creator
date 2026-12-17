@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { addFirstEditionDemo, addLibraryImages, app, releaseImages, storeImages, shrinkSetImages, createSet, createSetFrom, deleteCurrentSet, editionOfSet, renameSet, replaceCards, setEdition, restoreDemoSet, setStatus, switchSet } from '../state.svelte'
+  import { addFirstEditionDemo, addLanguage, addLibraryImages, app, releaseImages, storeImages, shrinkSetImages, createSet, createSetFrom, currentTranslation, deleteCurrentSet, editionOfSet, pickLanguage, removeLanguage, renameLanguage, renameSet, replaceCards, setEdition, restoreDemoSet, setStatus, switchSet } from '../state.svelte'
   import { parseCsv, cardsToCsv } from '../io/csv'
   import { emptyProject, parseProjectJson } from '../io/project'
   import type { Edition } from '../cardTypes'
@@ -20,6 +20,9 @@
   import BackupMenu from './BackupMenu.svelte'
   import TraitsDialog from './TraitsDialog.svelte'
   import OverviewDialog from './OverviewDialog.svelte'
+  import TranslationDialog from './TranslationDialog.svelte'
+  import TranslationCheckDialog from './TranslationCheckDialog.svelte'
+  import { LANGUAGES_ENABLED, ORIGINAL_LANGUAGE } from '../translation'
   import { mergeTraitNotes } from '../traits'
   import { versionLabel } from '../buildInfo'
   import { whatsNew } from '../whatsNew.svelte'
@@ -37,6 +40,10 @@
   let changes: WhatsNewDialog
   let traitsDialog: TraitsDialog
   let overviewDialog: OverviewDialog
+  let translationDialog: TranslationDialog
+  let checkDialog: TranslationCheckDialog
+
+  const language = $derived(currentTranslation() ? app.language : ORIGINAL_LANGUAGE)
 
   function pickCardFiles(add: boolean) {
     append = add
@@ -55,14 +62,14 @@
           replaceCards(cards, append)
           setStatus(`Imported ${cards.length} cards from ${file.name}${errors.length ? ` (${errors.length} warnings: ${errors[0]})` : ''}`)
         } else {
-          const { cards: parsed, settings, images, traits } = parseProjectJson(text)
+          const { cards: parsed, settings, images, traits, translations } = parseProjectJson(text)
           const cards = cardsForEdition(parsed, edition, settings && templateFor(settings.template).edition)
           if (settings) app.project.settings = settings
           const prepared = await prepareImages(images, app.project.settings.maxImagePx)
           const stored = await storeImages(prepared.images)
           app.project.images = { ...app.project.images, ...stored }
           app.project.traits = mergeTraitNotes(app.project.traits, traits)
-          replaceCards(cards, append)
+          replaceCards(cards, append, translations)
           const summary = resizeSummary(prepared.resized, prepared.failed)
           setStatus(`Imported ${cards.length} cards from ${file.name}${summary ? `; ${summary}` : ''}`)
         }
@@ -84,7 +91,7 @@
   }
 
   function exportCsv() {
-    downloadText(cardsToCsv($state.snapshot(app.project.cards)), `${fileSlug(app.project.name)}.csv`, 'text/csv')
+    downloadText(cardsToCsv($state.snapshot(app.project.cards), Object.keys(app.project.translations).length > 0), `${fileSlug(app.project.name)}.csv`, 'text/csv')
   }
 
   async function exportSet() {
@@ -103,6 +110,18 @@
   async function newSet(edition: Edition) {
     const name = await askText({ title: edition === '1e' ? 'New first edition set' : 'New set', label: 'Name', value: 'New set', confirmLabel: 'Create' })
     if (name) await createSet(name, edition)
+  }
+
+  async function newLanguage() {
+    const id = app.setId
+    const name = await askText({ title: 'Add a language', label: 'Language', value: '', confirmLabel: 'Add' })
+    if (name && id === app.setId) addLanguage(name)
+  }
+
+  async function changeLanguageName() {
+    const [id, from] = [app.setId, app.language]
+    const name = await askText({ title: 'Rename language', label: 'Language', value: from, confirmLabel: 'Rename' })
+    if (name && id === app.setId) renameLanguage(from, name)
   }
 
   async function rename() {
@@ -134,7 +153,7 @@
       if (bundled) settings.journalId = await journal.saveOrReuse(bundled)
       else if (!journal.list.some((m) => m.id === settings.journalId)) settings.journalId = ''
       const { images, resized, failed } = await prepareImages(parsed.images, settings.maxImagePx)
-      await createSetFrom({ ...emptyProject(name, settings), cards: parsed.cards, images, traits: parsed.traits })
+      await createSetFrom({ ...emptyProject(name, settings), cards: parsed.cards, images, traits: parsed.traits, translations: parsed.translations ?? {} })
       const summary = resizeSummary(resized, failed)
       if (summary) setStatus(`${app.status}; ${summary}`)
     } catch (e) {
@@ -218,6 +237,27 @@
           ],
         ]}
       />
+      {#if LANGUAGES_ENABLED}
+        <span class="caption">Language</span>
+        <MenuButton
+          label={language}
+          name="Language: {language}"
+          choices={[ORIGINAL_LANGUAGE, ...Object.keys(app.project.translations)].map((l) => ({ id: l, label: l, note: l === ORIGINAL_LANGUAGE ? 'original' : '' }))}
+          value={language}
+          onpick={pickLanguage}
+          groups={[
+            [{ label: 'Add language', run: newLanguage }],
+            ...(currentTranslation()
+              ? [[
+                  { label: `Rename ${language}`, run: changeLanguageName },
+                  { label: `Remove ${language}`, danger: true, run: () => removeLanguage(app.language) },
+                ]]
+              : []),
+          ]}
+        />
+        {#if currentTranslation()}<button title="Traits, skills and frame words in {language}" onclick={() => translationDialog.open()}>Words</button>{/if}
+        {#if Object.keys(app.project.translations).length}<button title="What's missing in each language" onclick={() => checkDialog.open()}>Check translations</button>{/if}
+      {/if}
       <button onclick={() => overviewDialog.open()}>Overview</button>
       <button onclick={() => traitsDialog.open()}>Traits</button>
       <MenuButton
@@ -265,6 +305,8 @@
   <WhatsNewDialog bind:this={changes} />
   <TraitsDialog bind:this={traitsDialog} />
   <OverviewDialog bind:this={overviewDialog} />
+  <TranslationDialog bind:this={translationDialog} />
+  <TranslationCheckDialog bind:this={checkDialog} />
 </header>
 
 <style>

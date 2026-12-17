@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { Card } from '../types'
-  import { app } from '../state.svelte'
+  import { app, currentTranslation } from '../state.svelte'
+  import { inLanguage } from '../translation'
   import { renderToCanvas, type RenderResult } from '../render/renderToCanvas'
   import { numberedCards } from '../cards'
   import { isLandscape } from '../cardTypes'
@@ -26,9 +27,14 @@
   const missingKeywords = $derived(missingCardKeywords(card, linked?.keywords))
   const linkMissing = $derived(!!app.project.settings.journalId && !journal.list.some((m) => m.id === app.project.settings.journalId))
 
+  function translationOf(id: string) {
+    const translation = currentTranslation()
+    return translation && $state.snapshot({ ...translation, cards: { [id]: translation.cards[id] ?? {} } })
+  }
+
   $effect(() => {
-    const settings = $state.snapshot(app.project.settings)
-    const [numbered] = numberedCards([$state.snapshot(card)], app.project.cards, settings.showCardNumbers)
+    const { cards: [shown], settings } = inLanguage([$state.snapshot(card)], $state.snapshot(app.project.settings), translationOf(card.id))
+    const [numbered] = numberedCards([shown], app.project.cards, settings.showCardNumbers)
     const snap = resolveCardRefs(numbered, linked)
     const images = app.project.images
     const bleed = showBleed ? settings.bleedMm : 0
