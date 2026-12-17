@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+## [0.27.4] - 2026-12-17
+
+### Added
+- Links to the app now show a title, description and picture when you paste them in Discord and other chats.
+
 ## [0.27.3] - 2026-12-17
 
 ### Added
