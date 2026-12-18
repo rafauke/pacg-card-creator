@@ -1,7 +1,7 @@
 import { frameWord } from '../frameWords'
 import type { Card, Settings } from '../types'
 import { cardBottomLine } from '../bottomLine'
-import { defaultCheckLabel, isArtOnPaper, storyBaneKind } from '../cardTypes'
+import { defaultCheckLabel, storyBaneKind } from '../cardTypes'
 import type { BoxLayer, DeckTableDef, FrameCheck, FrameDef, FrameLayers, Rect, RosterDef } from './pacg2e'
 import { PACG2E } from './pacg2e'
 import { LABEL_FONT } from '../render/fonts'
@@ -418,13 +418,12 @@ export function renderPacg2eCard(ctx: CanvasRenderingContext2D, card: Card, sett
 
   if (o.art && o.cut && def.art) {
     const a = rect(def.art)
-    const onPaper = isArtOnPaper(card)
-    if (onPaper) drawFrame(o.frame)
+    drawFrame(o.frame)
     ctx.save()
     ctx.beginPath()
     ctx.rect(a.x, a.y, a.w, a.h)
     ctx.clip()
-    if (onPaper && o.paper) {
+    if (o.paper) {
       const s = Math.max(a.w / o.paper.width, a.h / o.paper.height)
       const pw = o.paper.width * s
       const ph = o.paper.height * s

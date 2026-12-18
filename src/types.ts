@@ -37,8 +37,6 @@ export interface Card {
   wildcard: WildcardEntry[]
   roster: Roster
   image: string
-  imageFit: 'cover' | 'contain'
-  artOnPaper: boolean | null
   imageScale: number
   imageX: number
   imageY: number

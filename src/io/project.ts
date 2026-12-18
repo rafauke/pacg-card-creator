@@ -44,7 +44,7 @@ function withSettingDefaults(stored: (Partial<Settings> & { style?: string }) | 
   return settings
 }
 
-function normalizeStoredCard({ color: _color, imageTransparent: _transparent, specialTrait, specialTraitColor, ...c }: Card & { color?: string; imageTransparent?: boolean; specialTrait?: string; specialTraitColor?: string }): Card {
+function normalizeStoredCard({ color: _color, imageTransparent: _transparent, imageFit: _fit, artOnPaper: _onPaper, specialTrait, specialTraitColor, ...c }: Card & { color?: string; imageTransparent?: boolean; imageFit?: string; artOnPaper?: boolean | null; specialTrait?: string; specialTraitColor?: string }): Card {
   return migrateLocationPowers({ ...blankCard(), ...c, specialTraits: parseSpecialTraits(c.specialTraits, specialTrait, specialTraitColor), deck: parseDeckList(c.deck), characterDeck: parseCharacterDeck(c.characterDeck), wildcard: parseWildcard(c.wildcard), roster: parseRoster(c.roster), cohort: parseCohort(c.cohort, c.characterDeck), type: resolveTypeId(c.type ?? '') ?? c.type })
 }
 

@@ -1,4 +1,4 @@
-import { getTypeDef, isArtOnPaper } from '../cardTypes'
+import { getTypeDef } from '../cardTypes'
 import { customFrameImages, customTint, openFrameImages } from './openFrames'
 import { PACG2E, cardBackUrl, frameIdFor } from './pacg2e'
 import { renderPacg2eCard } from './pacg2eRender'
@@ -20,10 +20,9 @@ async function draw(drawing: CardDrawing): Promise<DrawResult> {
   const images = custom ? await custom.images : id && def ? await openFrameImages(id, def) : null
   if (!images || !def) return { overflow: false, missing: 'type' }
   const cut = options.art && def.art ? images.cut() : null
-  const onPaper = isArtOnPaper(card)
   const layers = custom && !card.check.trim() ? { ...images.layers, order: images.layers.order.filter((layer) => layer !== 'checks'), checks: undefined } : images.layers
-  const frame = cut && !onPaper ? cut : images.frame()
-  const { overflow } = renderPacg2eCard(ctx, card, settings, { ...options, frame, cut, layers, paper: onPaper ? images.paper : null, def })
+  const frame = images.frame()
+  const { overflow } = renderPacg2eCard(ctx, card, settings, { ...options, frame, cut, layers, paper: images.paper, def })
   return { overflow, missing: null }
 }
 

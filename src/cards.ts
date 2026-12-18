@@ -47,8 +47,6 @@ export function blankCard(overrides: Partial<Card> = {}): Card {
     wildcard: emptyWildcard(),
     roster: emptyRoster(),
     image: '',
-    imageFit: 'cover',
-    artOnPaper: null,
     imageScale: 100,
     imageX: 0,
     imageY: 0,
@@ -67,13 +65,6 @@ function asString(v: unknown): string {
   return String(v)
 }
 
-function asOptionalBool(v: unknown): boolean | null {
-  if (typeof v === 'boolean') return v
-  const s = asString(v).trim().toLowerCase()
-  if (['true', 'yes', 'y', '1', 'x'].includes(s)) return true
-  if (['false', 'no', 'n', '0'].includes(s)) return false
-  return null
-}
 
 function asNumber(v: unknown, fallback: number): number {
   const n = parseFloat(asString(v))
@@ -95,12 +86,6 @@ function unescapeNewlines(s: string): string {
 const ALIASES: Record<string, keyof Card> = {
   check_label: 'checkLabel',
   checklabel: 'checkLabel',
-  image_fit: 'imageFit',
-  imagefit: 'imageFit',
-  art_on_paper: 'artOnPaper',
-  artonpaper: 'artOnPaper',
-  image_transparent: 'artOnPaper',
-  imagetransparent: 'artOnPaper',
   image_scale: 'imageScale',
   imagescale: 'imageScale',
   image_x: 'imageX',
@@ -154,7 +139,6 @@ export function cardFromRecord(rec: Record<string, unknown>): Card {
     norm[ALIASES[lower] ?? (lower in blankCard() ? lower : key)] = v
   }
   const count = parseInt(asString(norm.count), 10)
-  const fit = asString(norm.imageFit).toLowerCase()
   return migrateLocationPowers(blankCard({
     id: asString(norm.id) || newId(),
     name: asString(norm.name) || 'Untitled',
@@ -187,8 +171,6 @@ export function cardFromRecord(rec: Record<string, unknown>): Card {
     wildcard: parseWildcard(norm.wildcard),
     roster: parseRoster(norm.roster),
     image: asString(norm.image),
-    imageFit: fit === 'contain' ? 'contain' : 'cover',
-    artOnPaper: asOptionalBool(norm.artOnPaper),
     imageScale: asNumber(norm.imageScale, 100),
     imageX: asNumber(norm.imageX, 0),
     imageY: asNumber(norm.imageY, 0),

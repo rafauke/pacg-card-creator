@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+## [0.34.0] - 2026-12-18
+
+### Added
+- An X in the Art field clears the art.
+
+### Changed
+- Art always fills its window. The Fit choice is gone; use Scale, Move and Rotate instead. Cards set to Contain now show as cropped; scale them down to get the old look back.
+- Art on second edition cards always sits on the card's paper, so see-through art never leaves a hole. The "on paper" checkbox is gone.
+- The art Reset button sits with its sliders, apart from the set fields.
+
 ## [0.33.0] - 2026-12-18
 
 ### Changed

@@ -4,7 +4,7 @@
   import { backSideFor, backSideType, isBackSide } from '../edition'
   import { STORY_FIELDS } from '../storyCard'
   import { addLibraryImages, app, deleteCharacter, duplicateCharacterOf, rememberTraits, setEdition, setStatus } from '../state.svelte'
-  import { allCardTypes, CATEGORY_LABELS, cardKind, defaultCheckLabel, getTypeDef, isArtOnPaper, isInEdition, isKnownType, levelForNewType, typeKinds, type CardCategory } from '../cardTypes'
+  import { allCardTypes, CATEGORY_LABELS, cardKind, defaultCheckLabel, getTypeDef, isInEdition, isKnownType, levelForNewType, typeKinds, type CardCategory } from '../cardTypes'
   import { blankCard, newId } from '../cards'
   import { KIND_NOUN, groupMembers, joinCharacter, linkGroups, linkKind, memberLabel, setLinkedField, unlinkedNamesakes } from '../characterLink'
   import { DECK_SIZES, DECK_TYPES, locationSections, deckTotals } from '../location'
@@ -103,7 +103,7 @@
     const withArt = cards.find((c) => c.image)
     return {
       traits: [...(withTraits?.traits ?? [])],
-      ...(withArt && { image: withArt.image, imageFit: withArt.imageFit, imageScale: withArt.imageScale, imageX: withArt.imageX, imageY: withArt.imageY, imageRotation: withArt.imageRotation }),
+      ...(withArt && { image: withArt.image, imageScale: withArt.imageScale, imageX: withArt.imageX, imageY: withArt.imageY, imageRotation: withArt.imageRotation }),
     }
   }
 
@@ -573,23 +573,15 @@
 <div class="row">
   <div class="field" style:flex="2">
     <label for="image">Art (library filename or URL)</label>
-    <input id="image" list="image-names" bind:value={card.image} />
+    <div class="clearable">
+      <input id="image" list="image-names" bind:value={card.image} />
+      {#if card.image}<button class="clear" type="button" title="Clear art" aria-label="Clear art" onclick={() => (card.image = '')}>&times;</button>{/if}
+    </div>
     <datalist id="image-names">
       {#each imageNames as n (n)}
         <option value={n}></option>
       {/each}
     </datalist>
-  </div>
-  <div class="field">
-    <label for="fit">Fit</label>
-    <select id="fit" bind:value={card.imageFit}>
-      <option value="cover">Cover (crop)</option>
-      <option value="contain">Contain</option>
-    </select>
-  </div>
-  <div class="field" style:flex="0 0 auto">
-    <label for="transparent">&nbsp;</label>
-    {#if edition === '2e'}<label class="check" title="Art with a transparent background, drawn on the frame's paper"><input id="transparent" type="checkbox" checked={isArtOnPaper(card)} onchange={(e) => (card.artOnPaper = e.currentTarget.checked)} /> on paper</label>{/if}
   </div>
   <div class="field" style:flex="0 0 auto">
     <label for="upload">&nbsp;</label>
@@ -678,7 +670,11 @@
   .balance td { padding: 1px 16px 1px 0; }
   .special input { flex: 1; min-width: 0; }
   .special input[type="color"] { flex: 0 0 44px; width: 44px; padding: 2px; }
-  .art-adjust { flex-wrap: wrap; }
+  .clearable { position: relative; }
+  .clearable input { width: 100%; padding-right: 28px; box-sizing: border-box; }
+  .clear { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); padding: 0 6px; border: none; background: none; color: var(--muted); font-size: 18px; line-height: 1; cursor: pointer; }
+  .clear:hover { color: var(--text); }
+  .art-adjust { flex-wrap: wrap; row-gap: 0; margin-bottom: 14px; padding-bottom: 4px; border-bottom: 1px solid var(--line); }
   .art-adjust > .field { flex: 1 1 40%; min-width: 0; }
   .art-adjust > .field:last-child { flex: 1 0 100%; }
   .slider { display: flex; gap: 6px; align-items: center; }

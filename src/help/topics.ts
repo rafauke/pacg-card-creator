@@ -324,8 +324,6 @@ Dexterity d6 +1 +2</code></pre>
     html: html`
 <ul>
   <li><strong>Upload</strong> next to Art adds an image to the set's library and uses it. Or type a library file name, or paste an <code>https://</code> link.</li>
-  <li><strong>Fit</strong>: Cover fills the art window and crops; Contain shows the whole image.</li>
-  <li><strong>on paper</strong>: for art with a transparent background, drawn on the card's paper instead of over the frame.</li>
   <li><strong>Scale</strong>, <strong>Move X/Y</strong> and <strong>Rotate</strong> position the art. <strong>Reset</strong> puts it back.</li>
 </ul>
 <p>New images are scaled down to <strong>Max art size</strong> (Set settings) and saved as WebP. 2100 px covers a full card at 600 DPI.</p>

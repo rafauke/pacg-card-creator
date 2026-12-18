@@ -156,16 +156,6 @@ export function isLandscape(type: string, edition: Edition = '2e'): boolean {
   return id === 'bane-roster' || custom === 'tracker' || (edition === '1e' && FIRST_EDITION_LANDSCAPE.includes(id))
 }
 
-const ART_ON_PAPER_TYPES = new Set(['weapon', 'armor', 'item'])
-
-export function artOnPaperDefault(type: string): boolean {
-  return ART_ON_PAPER_TYPES.has(getTypeDef(type).id)
-}
-
-export function isArtOnPaper(card: Card): boolean {
-  return card.artOnPaper ?? artOnPaperDefault(card.type)
-}
-
 export function cardColor(card: Card): string {
   return getTypeDef(card.type).color
 }

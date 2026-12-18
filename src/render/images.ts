@@ -84,10 +84,7 @@ export function drawAdjustedIcon(ctx: CanvasRenderingContext2D, img: HTMLImageEl
 }
 
 export function placeArt(card: Card, img: HTMLImageElement, x: number, y: number, w: number, h: number) {
-  const fit =
-    card.imageFit === 'contain'
-      ? Math.min(w / img.naturalWidth, h / img.naturalHeight)
-      : Math.max(w / img.naturalWidth, h / img.naturalHeight)
+  const fit = Math.max(w / img.naturalWidth, h / img.naturalHeight)
   const scale = fit * (card.imageScale > 0 ? card.imageScale : 100) / 100
   const dw = img.naturalWidth * scale
   const dh = img.naturalHeight * scale

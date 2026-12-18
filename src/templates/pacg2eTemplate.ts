@@ -1,4 +1,3 @@
-import { isArtOnPaper } from '../cardTypes'
 import { loadImage } from '../render/images'
 import { PACG2E, cardBackUrl, frameIdFor, frameLayerUrl, frameManifestUrl, frameUrl, paperUrl, type FrameLayerManifest, type FrameLayers } from './pacg2e'
 import { renderPacg2eCard } from './pacg2eRender'
@@ -42,7 +41,7 @@ async function draw({ ctx, card, settings, pxPerMm, bleedMm, art, setIcon }: Car
     loadImage(frameUrl(frameImages, false)),
     art ? loadImage(frameUrl(frameImages, true)) : null,
     loadLayers(frameImages, def.layerImages),
-    art && isArtOnPaper(card) ? loadImage(paperUrl()) : null,
+    art ? loadImage(paperUrl()) : null,
   ])
   if (!frame || !layers) return { overflow: false, missing: 'frames' }
   const { overflow } = renderPacg2eCard(ctx, card, settings, { pxPerMm, bleedMm, art, setIcon, frame, cut, paper, layers, def })

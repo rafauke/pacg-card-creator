@@ -45,8 +45,6 @@ export const CARD_FIELDS: CardField[] = [
   { column: 'wildcard', key: 'wildcard', what: 'Up to 6 boxes, each a <code># Title</code> line followed by its text.', example: '# Undead\\nAdd 1d4 to your checks.\\n# Fire\\nBanish a card.', json: '[{ "title": "Undead", "text": "Add 1d4 to your checks." }, { "title": "Fire", "text": "Banish a card." }]', types: ['wildcard'] },
   { column: 'roster', key: 'roster', what: 'A 6 by 6 table. First line: column names, then one line per row, cells split by <code>|</code>.', example: 'Wrath | Pride\\nThug (0) | Cultist (1)', json: '{ "columns": ["Wrath", "Pride"], "cells": [["Thug (0)", "Cultist (1)"]] }', types: ['bane-roster'] },
   { column: 'image', key: 'image', what: 'Art: a file name from the set\'s image library, or a link.', example: 'longsword.png' },
-  { column: 'image_fit', key: 'imageFit', what: '<code>cover</code> (fill the window, crop) or <code>contain</code> (show it all). Empty: cover.', example: 'contain' },
-  { column: 'art_on_paper', key: 'artOnPaper', what: '<code>yes</code> for art with a transparent background, drawn on the frame\'s paper. Empty: the type\'s default (yes for weapons, armor and items).', example: 'no', json: 'false' },
   { column: 'image_scale', key: 'imageScale', what: 'Art size in %. Empty: 100.', example: '120', json: '120' },
   { column: 'image_x', key: 'imageX', what: 'Moves the art right (negative: left), in mm.', example: '2', json: '2' },
   { column: 'image_y', key: 'imageY', what: 'Moves the art down (negative: up), in mm.', example: '-3', json: '-3' },

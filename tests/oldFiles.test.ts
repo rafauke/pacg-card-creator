@@ -16,7 +16,7 @@ type OpenedSet = Pick<Project, 'cards' | 'images' | 'settings' | 'traits'> & Par
 const SETS = 'tests/fixtures/sets'
 const BOOKS = 'tests/fixtures/books'
 const LAMP = 'lamp art.png'
-const DROPPED_ON_PURPOSE = ['id', 'type', 'color']
+const DROPPED_ON_PURPOSE = ['id', 'type', 'color', 'imageFit', 'artOnPaper']
 
 const setFiles = readdirSync(SETS).sort()
 const bookFiles = readdirSync(BOOKS).sort()
@@ -89,7 +89,7 @@ const CONVERTED: Record<string, (set: OpenedSet) => void> = {
     expect(settings).not.toHaveProperty('style')
   },
   '03-transparent-image.zip': ({ cards }) => {
-    expect(cards[0].imageFit).toBe('contain')
+    expect(cards[0]).not.toHaveProperty('imageFit')
     expect(cards[1].deck.monster).toEqual(['3', '4', '5'])
   },
   '04-cohort-in-character-deck.zip': ({ cards }) => {
@@ -100,7 +100,7 @@ const CONVERTED: Record<string, (set: OpenedSet) => void> = {
   '05-set-name-per-card.zip': ({ cards, settings }) => {
     expect([settings.setName, settings.setIcon]).toEqual(['Tin Isles', 'icon.png'])
     expect(cards.map((c) => c.set + c.setIcon)).toEqual(['', ''])
-    expect(cards[0].artOnPaper).toBe(false)
+    expect(cards[0]).not.toHaveProperty('artOnPaper')
   },
   '06-one-special-trait.zip': ({ cards }) => {
     expect(cards[0].specialTraits).toEqual([{ name: 'Heirloom', color: '#445566' }])

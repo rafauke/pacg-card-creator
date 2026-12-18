@@ -60,8 +60,6 @@ export function cardsToCsv(cards: Card[], withIds = false): string {
     wildcard: formatWildcard(c.wildcard),
     roster: formatRoster(c.roster),
     image: c.image.startsWith('data:') ? '' : c.image,
-    image_fit: c.imageFit,
-    art_on_paper: c.artOnPaper === null ? '' : c.artOnPaper ? 'yes' : 'no',
     image_scale: c.imageScale,
     image_x: c.imageX,
     image_y: c.imageY,

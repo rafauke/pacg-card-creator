@@ -48,7 +48,6 @@ function isCutOut(art: HTMLImageElement | null): boolean {
 }
 
 function cutOutBox(card: Card, art: HTMLImageElement, [left, top, right, bottom]: Box): Box {
-  if (card.imageFit === 'contain') return [left, top, right, bottom]
   const center = (left + right) / 2
   const half = ((bottom - top) * art.naturalWidth) / art.naturalHeight / 2
   return [center - half, top, center + half, bottom]

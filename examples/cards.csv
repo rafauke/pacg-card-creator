@@ -1,50 +1,50 @@
-name,type,level,traits,special_traits,check_label,check,powers,flavor,hour,subtype,at_this_location,to_close,when_closed,villain,list,reward,deck_list,favored_card,character_deck,cohort,hand_size,proficiencies,skills,role_name,character,wildcard,roster,image,image_fit,art_on_paper,image_scale,image_x,image_y,image_rotation,set,set_icon,license_line,count,back
+name,type,level,traits,special_traits,check_label,check,powers,flavor,hour,subtype,at_this_location,to_close,when_closed,villain,list,reward,deck_list,favored_card,character_deck,cohort,hand_size,proficiencies,skills,role_name,character,wildcard,roster,image,image_scale,image_x,image_y,image_rotation,set,set_icon,license_line,count,back
 Longsword,weapon,1,Sword; Melee; Slashing,,,Strength or Melee 8,"For your combat check, reveal to use Strength or Melee + 1d8; if proficient, you may additionally discard to add another 1d6.
 
-On a local check to defeat a Lock or Obstacle barrier, recharge to add 1d4.",,,,,,,,,,,,,,,,,,,,,,cover,,100,0,0,0,,,,1,
+On a local check to defeat a Lock or Obstacle barrier, recharge to add 1d4.",,,,,,,,,,,,,,,,,,,,,,100,0,0,0,,,,1,
 Shocking Grasp,spell,1,Magic; Arcane; Attack; Electricity,,,Intelligence or Wisdom or Arcane or Divine 5,"For your combat check, banish to use **Arcane** + 2d4 or **Divine** + 2d4.
 
 On a local combat check, banish to add 1d12 and the Attack, Magic and Electricity traits.
 # During recovery
-If proficient, discard this card; you may succeed at an Arcane or Divine 7 check to recharge it instead.",,,,,,,,,,,,,,,,,,,,,,cover,,100,0,0,0,,,,1,
+If proficient, discard this card; you may succeed at an Arcane or Divine 7 check to recharge it instead.",,,,,,,,,,,,,,,,,,,,,,100,0,0,0,,,,1,
 Chain Shirt,armor,1,Light Armor,,,Constitution or Fortitude 7,"When you suffer Combat damage, freely reveal to reduce it by 1.
 
-If proficient, when you suffer Combat damage, you may recharge to reduce it by 3 instead.",,,,,,,,,,,,,,,,,,,,,,cover,,100,0,0,0,,,,1,
+If proficient, when you suffer Combat damage, you may recharge to reduce it by 3 instead.",,,,,,,,,,,,,,,,,,,,,,100,0,0,0,,,,1,
 Healing Potion,item,1,Alchemical; Healing; Liquid,,,Craft or Knowledge 6,"Discard to heal 1d4+1 cards.
 
-On your Fortitude check, bury to add 1d6.",,,,,,,,,,,,,,,,,,,,,,cover,,100,0,0,0,,,,1,
+On your Fortitude check, bury to add 1d6.",,,,,,,,,,,,,,,,,,,,,,100,0,0,0,,,,1,
 Sage,ally,1,Human; Scholar,,,Intelligence or Knowledge 7,"On a local Intelligence or Knowledge check, recharge to add 1d6.
 
 Recharge to examine the top card of your location.
 
-Discard to explore. This exploration, you may evade your encounters.",,,,,,,,,,,,,,,,,,,,,,cover,,100,0,0,0,,,,1,
+Discard to explore. This exploration, you may evade your encounters.",,,,,,,,,,,,,,,,,,,,,,100,0,0,0,,,,1,
 Blessing of the Dawn,blessing,1,Divine,,,Wisdom or Divine 4 + #,"On any check, discard to bless.
 
-Discard to explore. This exploration, on your checks against Undead cards, add 1d4.",,"On your check against an Undead card, add 1d6.",,,,,,,,,,,,,,,,,,,,cover,,100,0,0,0,,,,1,
+Discard to explore. This exploration, on your checks against Undead cards, add 1d4.",,"On your check against an Undead card, add 1d6.",,,,,,,,,,,,,,,,,,,,100,0,0,0,,,,1,
 Goblin Raider,monster,1,Goblin; Humanoid,,,"Combat 9
 or Stealth 7","Vulnerable to Fire.
 
 Before acting, succeed at a Dexterity or Perception 6 check or bury the top card of your deck.
 
-If undefeated, shuffle this monster into a random other location.",,,,,,,,,,,,,,,,,,,,,,cover,,100,0,0,0,,,,1,
+If undefeated, shuffle this monster into a random other location.",,,,,,,,,,,,,,,,,,,,,,100,0,0,0,,,,1,
 Collapsing Bridge,barrier,2,Trap; Obstacle,Trigger,,"Dexterity or Acrobatics 10
 Then Strength 12","When examined, encounter this barrier.
 
-If undefeated, suffer 1d4 Combat damage and the scourge Wounded, then **end your exploration**.",,,,,,,,,,,,,,,,,,,,,,cover,,100,0,0,0,,,,1,
-Old Mill,location,1,Wilderness,,,,,,,,"When you encounter a monster, you may recharge a card to add 1d4.",Succeed at a Strength or Craft 5 + # check.,Each local character may heal a card.,,,,Monster 2/3/4; Barrier 1/2/3; Weapon 1/1/1; Spell 0/0/1; Armor 0/1/1; Item 1/1/1; Ally 0/1/1; Blessing 1/1/2,,,,,,,,,,,,cover,,100,0,0,0,,,,1,
+If undefeated, suffer 1d4 Combat damage and the scourge Wounded, then **end your exploration**.",,,,,,,,,,,,,,,,,,,,,,100,0,0,0,,,,1,
+Old Mill,location,1,Wilderness,,,,,,,,"When you encounter a monster, you may recharge a card to add 1d4.",Succeed at a Strength or Craft 5 + # check.,Each local character may heal a card.,,,,Monster 2/3/4; Barrier 1/2/3; Weapon 1/1/1; Spell 0/0/1; Armor 0/1/1; Item 1/1/1; Ally 0/1/1; Blessing 1/1/2,,,,,,,,,,,,100,0,0,0,,,,1,
 Marrow,story-bane,1,Human; Rogue; Veteran,,,"Combat 10 + ##
 or Diplomacy 8 + #","Immune to Poison.
 
 Before acting, succeed at a Perception 6 check or discard a random card.
 
-If undefeated, shuffle this card into a random other location.",The gutters of the city answer to one name.,,Monster,,,,,,,,,,,,,,,,,,,cover,,100,0,0,0,,,,1,
+If undefeated, shuffle this card into a random other location.",The gutters of the city answer to one name.,,Monster,,,,,,,,,,,,,,,,,,,100,0,0,0,,,,1,
 Rioting Crowd,story-bane,1,Obstacle; Skirmish,,,"Charisma or Diplomacy 7 + #
 or Strength 9 + #","Before acting, each local character must succeed at a Dexterity or Acrobatics 6 check or suffer 1 Combat damage.
 
-If undefeated, shuffle this barrier into a random other location.",,,Barrier,,,,,,,,,,,,,,,,,,,cover,,100,0,0,0,,,,1,
-Gutter Thug,henchman-proxy,B1,Human,,,,,,,,,,,,,,,,,,,,,,,,,,cover,,100,0,0,0,,,,1,
-Lady Veyra,villain-proxy,V1,,,,,,,,,,,,,,,,,,,,,,,,,,,cover,,100,0,0,0,,,,1,
-Kaelen,character-front,0,,,,,,"A member of a disciplined order of warrior monks devoted to a god of knowledge, Kaelen scours the world for his kidnapped sister Kaela, whose martial arts prowess matches his own. He is as comfortable with a tatami mat as a temple sword, or his fists that move with lightning speed.",,,,,,,,,,Blessing,Weapon 2 3; Spell 0 1 2; Armor 0; Item 3 4 5; Ally 3 4 5; Blessing 7 8 9 10,,,,,,,,,,cover,,100,0,0,0,,,,1,
+If undefeated, shuffle this barrier into a random other location.",,,Barrier,,,,,,,,,,,,,,,,,,,100,0,0,0,,,,1,
+Gutter Thug,henchman-proxy,B1,Human,,,,,,,,,,,,,,,,,,,,,,,,,,100,0,0,0,,,,1,
+Lady Veyra,villain-proxy,V1,,,,,,,,,,,,,,,,,,,,,,,,,,,100,0,0,0,,,,1,
+Kaelen,character-front,0,,,,,,"A member of a disciplined order of warrior monks devoted to a god of knowledge, Kaelen scours the world for his kidnapped sister Kaela, whose martial arts prowess matches his own. He is as comfortable with a tatami mat as a temple sword, or his fists that move with lightning speed.",,,,,,,,,,Blessing,Weapon 2 3; Spell 0 1 2; Armor 0; Item 3 4 5; Ally 3 4 5; Blessing 7 8 9 10,,,,,,,,,,100,0,0,0,,,,1,
 Kaelen,character-skills,0,Human; Monk,,,,"For your combat check, you may recharge a card to use Acrobatics or Melee + 1d6 ([ ] 1d10 and add the Magic trait) plus the card’s level and add the Bludgeoning and Melee traits.
 
 On your combat or Acrobatics check, you may freely play 1 blessing ([ ] or 2 blessings).
@@ -60,7 +60,7 @@ Fortitude: Constitution +2
 Intelligence d6 +1 +2
 Wisdom d8 +1 +2 +3
 Perception: Wisdom +1
-Charisma d6 +1 +2",,,,,,cover,,100,0,0,0,,,,1,
+Charisma d6 +1 +2",,,,,,100,0,0,0,,,,1,
 Kaelen,character-role,0,,,,,"For your combat check, you may recharge a card to use Acrobatics or Melee + 1d6 ([ ] 1d10 and add the Magic trait) plus the card’s level ([ ] +1d4) and add the Bludgeoning and Melee traits.
 
 On your combat or Acrobatics check, you may freely play 1 blessing ([ ] or 2 blessings).
@@ -73,8 +73,8 @@ When you suffer Combat ([ ] or any) damage, reduce it by 1.
 
 [ ] On your check, you may reroll 1s ([ ] and 2s).
 
-[ ] When you gain a skill feat or card feat, you may additionally erase a feat of that type to gain another feat of that type.",Knowing yourself means first knowing everything else.,,,,,,,,,,,,,5 6 7 8,,,Dedicant of the Still Mind,,,,,cover,,100,0,0,0,,,,1,
-Corvin,character-front,0,,,,,,"A wizard beset by an inability to memorize spells, Corvin serves as a soldier, spy, or ambassador for the nobles of the free cities. The infernal House of Morrow often calls upon Count Valemont, though he often sends his bodyguard Dravik to heed their call.",,,,,,,,,,Weapon or Spell,Weapon 1 2; Spell 5 6 7 8; Armor 0 1; Item 3 4 5; Ally 3 4 5; Blessing 3 4,Dravik,,,,,,,,,cover,,100,0,0,0,,,,1,
+[ ] When you gain a skill feat or card feat, you may additionally erase a feat of that type to gain another feat of that type.",Knowing yourself means first knowing everything else.,,,,,,,,,,,,,5 6 7 8,,,Dedicant of the Still Mind,,,,,100,0,0,0,,,,1,
+Corvin,character-front,0,,,,,,"A wizard beset by an inability to memorize spells, Corvin serves as a soldier, spy, or ambassador for the nobles of the free cities. The infernal House of Morrow often calls upon Count Valemont, though he often sends his bodyguard Dravik to heed their call.",,,,,,,,,,Weapon or Spell,Weapon 1 2; Spell 5 6 7 8; Armor 0 1; Item 3 4 5; Ally 3 4 5; Blessing 3 4,Dravik,,,,,,,,,100,0,0,0,,,,1,
 Corvin,character-skills,0,Half-Elf; Wizard,,,,"On your check to recharge a spell, you automatically fail.
 
 Before you reset, you may recharge an Arcane spell ([ ] or 2 Arcane spells) from your discards.
@@ -90,7 +90,7 @@ Arcane: Intelligence +2
 Knowledge: Intelligence +2
 Wisdom d6 +1 +2 +3
 Perception: Wisdom +1
-Charisma d6 +1 +2",,,,,,cover,,100,0,0,0,,,,1,
+Charisma d6 +1 +2",,,,,,100,0,0,0,,,,1,
 Corvin,character-role,0,,,,,"On your check to recharge a spell, you automatically fail.
 
 Before you reset, you may recharge an Arcane spell ([ ] or 2 Arcane spells) ([ ] or an ally that lists Diplomacy in its check to acquire) from your discards.
@@ -101,7 +101,7 @@ On a local check at an Urban location, you may recharge a card to add 1d4 ([ ]+1
 
 [ ] On your check to acquire a Finesse or Magic boon ([ ] or on your check that invokes Finesse or Poison), add 1d4.
 
-[ ] On another character’s check ([ ] or your check), when you play an ally that would add 1 or more dice, you may add 1d12 instead of the normal dice.",He knows people in high places. And in low places. Basically every place.,,,,,,,,,,,,,6 7 8,"Arcane, Sword",,Scion of the Empire,,,,,cover,,100,0,0,0,,,,1,
+[ ] On another character’s check ([ ] or your check), when you play an ally that would add 1 or more dice, you may add 1d12 instead of the normal dice.",He knows people in high places. And in low places. Basically every place.,,,,,,,,,,,,,6 7 8,"Arcane, Sword",,Scion of the Empire,,,,,100,0,0,0,,,,1,
 Corvin,character-role,0,,,,,"On your check to recharge a spell, you automatically fail.
 
 Before you reset, you may recharge an Arcane spell ([ ] or 2 Arcane spells) from your discards.
@@ -112,11 +112,11 @@ On a local check at an Urban location, you may recharge a card to add 1d4 ([ ]+1
 
 [ ] On your check that has a trait matching the adventure’s omen suit, you may recharge ([ ] or reload) a spell or a Omen boon to use Arcane instead of the normal skill.
 
-[ ] You may bury a spell or a Omen boon from your hand or discards to reload or recharge ([ ] or draw) an Arcane spell from your discards.",Death comes for the ill-educated.,,,,,,,,,,,,,6 7 8 9,"Arcane, Sword",,Academy Graduate,,,,,cover,,100,0,0,0,,,,1,
+[ ] You may bury a spell or a Omen boon from your hand or discards to reload or recharge ([ ] or draw) an Arcane spell from your discards.",Death comes for the ill-educated.,,,,,,,,,,,,,6 7 8 9,"Arcane, Sword",,Academy Graduate,,,,,100,0,0,0,,,,1,
 Dravik,cohort,0,Human; Fighter,,,,"On a local combat check, recharge to add 1d6 and the Melee trait.
 
-When a local character would suffer Combat damage, discard to reduce it by 2.",The count’s bodyguard does not ask questions.,,,,,,,,,,,,,,,,,,,,,cover,,100,0,0,0,,,,1,
-Ghostlamp,character-role-alt-front,0,,,,,"This role card adds to your existing character card’s proficiencies, hand size, and powers rather than replacing them. When you gain a power feat, you may choose it from either your character or role card.",,,,,,,,,,,,,,,,,,,,,,cover,,100,0,0,0,,,,1,
+When a local character would suffer Combat damage, discard to reduce it by 2.",The count’s bodyguard does not ask questions.,,,,,,,,,,,,,,,,,,,,,100,0,0,0,,,,1,
+Ghostlamp,character-role-alt-front,0,,,,,"This role card adds to your existing character card’s proficiencies, hand size, and powers rather than replacing them. When you gain a power feat, you may choose it from either your character or role card.",,,,,,,,,,,,,,,,,,,,,,100,0,0,0,,,,1,
 Ghostlamp,character-role-alt,0,,,,,"You may add Ghostlamp cards to your deck list in addition to your other cards.
 
 After drawing your starting hand, draw 3 additional cards, then set aside 3 cards; these cards are your kit. At the start of your turn, you may exchange a card in your hand with a card in your kit.
@@ -129,13 +129,13 @@ After drawing your starting hand, draw 3 additional cards, then set aside 3 card
 
 [ ] You may avenge an encounter with a bane at any location by discarding a card. If it is distant, move to that location first.
 
-[ ] Gain the skills Acrobatics: Dexterity +3, Stealth: Dexterity +3, and Diplomacy: Charisma +3.",Heroes die. Legends live forever.,,,,,,,,,,,,,[ ] +1 [ ] +2,Weapon,,Hero of the City,,,,,cover,,100,0,0,0,,,,1,
+[ ] Gain the skills Acrobatics: Dexterity +3, Stealth: Dexterity +3, and Diplomacy: Charisma +3.",Heroes die. Legends live forever.,,,,,,,,,,,,,[ ] +1 [ ] +2,Weapon,,Hero of the City,,,,,100,0,0,0,,,,1,
 Captain Hollis,supporter,1,Human; Soldier,,,,"On a local combat check, bury to add 1d8.
 
-When a local character would suffer Combat damage, bury to reduce it to 0.","""Hold the line. I've got the rest.""",,,,,,,,,,,,,,,,,,,,,cover,,100,0,0,0,,,,1,
+When a local character would suffer Combat damage, bury to reduce it to 0.","""Hold the line. I've got the rest.""",,,,,,,,,,,,,,,,,,,,,100,0,0,0,,,,1,
 Haunted,scourge,0,,,,,"On your check, you may not play blessings.
 
-At the end of your turn, you may succeed at a Wisdom or Divine 7 check to remove this scourge.",,,,,,,,,,,,,,,,,,,,,,cover,,100,0,0,0,,,,1,
+At the end of your turn, you may succeed at a Wisdom or Divine 7 check to remove this scourge.",,,,,,,,,,,,,,,,,,,,,,100,0,0,0,,,,1,
 Signs of the Storm,wildcard,1,,,,,,,,,,,,,,,,,,,,,,,,"# Storm of Clouds
 When a bane has the Elemental trait, the difficulty of each check to defeat it is increased by 2.
 # Storm of Fog
@@ -147,11 +147,11 @@ When you play a spell on your combat check, add 1d4 and the Electricity trait.
 # Storm of Rain
 When you fail a check to acquire a boon, recharge a random card from your hand.
 # Storm of Wind
-After you move, you may discard a card to move again.",,,cover,,100,0,0,0,,,,1,
+After you move, you may discard a card to move again.",,,100,0,0,0,,,,1,
 Low-Level Story Bane Roster,bane-roster,,,,,,"When # is 3 or less, use this roster. Levels are listed in parentheses. If you randomly choose a story bane of a level higher than #, randomly choose a different one.",,,,,,,,,,,,,,,,,,,,"Bandit | Beast | Hazard | Noble | Plague | Trickster
 Marrow and the Gutter Twins (0) | Bog Eel (0) | Loose Cart (0) | Tax Collector (1) | Rat Swarm (1) | Gremlin (1)
 Thug (0) | Giant Crab (0) | Runaway (1) | Corrupt Magistrate (1) | Grave Golem (1) | Lady Veyra (2)
 Fenwick Ashlow (1) | Chitterfang (1) | Pickpockets (1) | Doctor Holloway (2) | Daughter of Rot (2) | Imp (2)
 Snag (1) | Werewolf (1) | Rioting Crowd (1) | Gate Guard (2) | Bone Daemon (2) | Shapeshifter (3)
 Mira Coldwater (2) | Bog Champion (2) | Blood Fog (2) | Court Physician (2) | Plague Zombie (2) | Rakshasa (3)
-Old Tobin (3) | Grizzlejaw (2) | Brawl at the Docks (3) | The Ferryman (3) | Lord Kessel (2) | Mirror Thief (3)",,cover,,100,0,0,0,,,,1,
+Old Tobin (3) | Grizzlejaw (2) | Brawl at the Docks (3) | The Ferryman (3) | Lord Kessel (2) | Mirror Thief (3)",,100,0,0,0,,,,1,

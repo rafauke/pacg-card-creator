@@ -45,7 +45,6 @@ export function backSideFor(front: Card): Card {
     flavor: front.flavor,
     whenClosed: ENDS_WITH_CLOSING.test(front.whenClosed) ? '' : front.whenClosed,
     image: front.image,
-    imageFit: front.imageFit,
     imageScale: front.imageScale,
     imageX: front.imageX,
     imageY: front.imageY,

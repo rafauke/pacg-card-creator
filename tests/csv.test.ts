@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest'
 import { cardsToCsv, parseCsv } from '../src/io/csv'
-import { isArtOnPaper } from '../src/cardTypes'
 
 describe('csv', () => {
   it('parses traits, escaped newlines, aliases and counts', () => {
@@ -49,15 +48,11 @@ describe('csv', () => {
     expect(parseCsv(cardsToCsv(cards)).cards.map((c) => c.licenseLine)).toEqual(['Art by Someone', ''])
   })
 
-  it('art on paper defaults by type and round-trips', () => {
-    const { cards } = parseCsv('name,type,art_on_paper\nRing,item,\nSword,weapon,no\nOrc,monster,yes\nImp,monster,\n')
-    expect(cards.map((c) => c.artOnPaper)).toEqual([null, false, true, null])
-    expect(cards.map(isArtOnPaper)).toEqual([true, false, true, false])
-    expect(parseCsv(cardsToCsv(cards)).cards.map((c) => c.artOnPaper)).toEqual([null, false, true, null])
-  })
-
-  it('reads the old image_transparent column', () => {
-    expect(parseCsv('name,type,image_transparent\nOrc,monster,yes\n').cards[0].artOnPaper).toBe(true)
+  it('ignores the old art_on_paper and image_transparent columns', () => {
+    const { cards, errors } = parseCsv('name,type,art_on_paper,image_transparent\nSword,weapon,no,yes\n')
+    expect(errors).toEqual([])
+    expect(cards[0]).not.toHaveProperty('artOnPaper')
+    expect(cardsToCsv(cards)).not.toContain('art_on_paper')
   })
 
   it('round-trips art scale and offset', () => {
