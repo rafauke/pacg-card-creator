@@ -323,7 +323,8 @@ Dexterity d6 +1 +2</code></pre>
     title: 'Card art',
     html: html`
 <ul>
-  <li><strong>Upload</strong> next to Art adds an image to the set's library and uses it. Or type a library file name, or paste an <code>https://</code> link.</li>
+  <li>In the <strong>Art</strong> part of Edit card, <strong>Upload</strong> adds an image to the set's library and uses it. Or type a library file name, or paste an <code>https://</code> link. The <strong>&times;</strong> clears it.</li>
+  <li>Art always fills the art window. On second edition cards it sits on the card's paper, so see-through art looks printed on the card.</li>
   <li><strong>Scale</strong>, <strong>Move X/Y</strong> and <strong>Rotate</strong> position the art. <strong>Reset</strong> puts it back.</li>
 </ul>
 <p>New images are scaled down to <strong>Max art size</strong> (Set settings) and saved as WebP. 2100 px covers a full card at 600 DPI.</p>
@@ -335,7 +336,7 @@ Dexterity d6 +1 +2</code></pre>
     group: 'Cards',
     title: 'Set settings',
     html: html`
-<p>Under the preview. These apply to every card in the set unless a card overrides them.</p>
+<p>Under the preview. These apply to every card in the set. <strong>Set info</strong> in Edit card can give one card its own set name, icon or bottom line.</p>
 <table>
   <tr><td>Set name</td><td>Printed in the set circle on every card.</td></tr>
   <tr><td>Set icon</td><td>A square image that replaces the name. Scale, move and rotate it to fit the circle.</td></tr>

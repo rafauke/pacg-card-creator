@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+## [0.34.1] - 2026-12-18
+
+### Changed
+- Edit card groups the art fields under "Art" and the card's own set name, icon and bottom line under "Set info", each with a short note on what it's for.
+
 ## [0.34.0] - 2026-12-18
 
 ### Added

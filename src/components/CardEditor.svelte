@@ -570,9 +570,11 @@
 {/if}
 
 {#if !noArt}
+<h3 class="section">Art</h3>
+<div class="hint section-hint">Fills the art window. Scale, move and rotate it to frame it.</div>
 <div class="row">
   <div class="field" style:flex="2">
-    <label for="image">Art (library filename or URL)</label>
+    <label for="image">Image (library filename or URL)</label>
     <div class="clearable">
       <input id="image" list="image-names" bind:value={card.image} />
       {#if card.image}<button class="clear" type="button" title="Clear art" aria-label="Clear art" onclick={() => (card.image = '')}>&times;</button>{/if}
@@ -626,13 +628,15 @@
 </div>
 {/if}
 
+<h3 class="section">Set info</h3>
+<div class="hint section-hint">The set name, icon and bottom line printed on this card. Empty uses the set's.</div>
 <div class="row">
   <div class="field">
-    <label for="card-set">Set (empty = the set's)</label>
+    <label for="card-set">Set</label>
     <input id="card-set" placeholder={card.setIcon.trim() ? '' : app.project.settings.setName} bind:value={card.set} />
   </div>
   <div class="field">
-    <label for="set-icon">Set icon (empty = the set's)</label>
+    <label for="set-icon">Set icon</label>
     <input id="set-icon" list="image-names" placeholder={card.set.trim() ? '' : app.project.settings.setIcon} bind:value={card.setIcon} />
   </div>
   <div class="field" style:flex="0 0 auto">
@@ -644,7 +648,7 @@
 </div>
 
 <div class="field">
-  <label for="card-license-line">Line at the bottom (empty = the set's line)</label>
+  <label for="card-license-line">Line at the bottom</label>
   <input id="card-license-line" placeholder={setBottomLine(app.project.settings) || 'No line'} bind:value={card.licenseLine} />
 </div>
 
@@ -674,7 +678,9 @@
   .clearable input { width: 100%; padding-right: 28px; box-sizing: border-box; }
   .clear { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); padding: 0 6px; border: none; background: none; color: var(--muted); font-size: 18px; line-height: 1; cursor: pointer; }
   .clear:hover { color: var(--text); }
-  .art-adjust { flex-wrap: wrap; row-gap: 0; margin-bottom: 14px; padding-bottom: 4px; border-bottom: 1px solid var(--line); }
+  .art-adjust { flex-wrap: wrap; row-gap: 0; }
+  .section { font-size: 14px; color: var(--text); margin: 18px 0 0; padding-top: 12px; border-top: 1px solid var(--line); }
+  .section-hint { margin: 2px 0 10px; }
   .art-adjust > .field { flex: 1 1 40%; min-width: 0; }
   .art-adjust > .field:last-child { flex: 1 0 100%; }
   .slider { display: flex; gap: 6px; align-items: center; }

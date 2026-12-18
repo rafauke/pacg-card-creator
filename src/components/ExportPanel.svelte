@@ -150,7 +150,7 @@
 
 <section class="app-panel">
   <h2>Set settings</h2>
-  <div class="hint intro">A card's own set name, icon or line in Edit card overrides these.</div>
+  <div class="hint intro">Set info in Edit card can override these for one card.</div>
   <div class="row set-row">
     <div class="field">
       <label for="set-name">Set name ({setEdition() === '1e' ? 'at the top' : 'in the corner'} of every card)</label>
