@@ -2,10 +2,12 @@ export interface HelpTopic {
   id: string
   group: string
   title: string
+  summary?: string
   html: string
 }
 
 import { FILE_FORMAT_HTML } from './fileFormat'
+import { cardAnatomy, shot } from './figures'
 
 const html = String.raw
 
@@ -14,6 +16,7 @@ export const HELP_TOPICS: HelpTopic[] = [
     id: 'overview',
     group: 'Getting started',
     title: 'Overview',
+    summary: 'The three tabs (Cards, Storybook, Journal), how they link, and where your work is saved.',
     html: html`
 <p>The app has three tabs:</p>
 <ul>
@@ -21,6 +24,7 @@ export const HELP_TOPICS: HelpTopic[] = [
   <li><strong>Storybook</strong>: the adventure book with the Adventure Path, adventures and scenarios.</li>
   <li><strong>Journal</strong>: numbered entries that the storybook, other entries and cards send you to.</li>
 </ul>
+${shot('cards-tab', 'The Cards tab with the card list, the card editor and the card preview', 'The Cards tab: pick a card on the left, edit it in the middle, see it on the right.')}
 <p>Storybooks and journals are written as plain text on the left, with a few tags for PACG parts (boxes, tables, covers, entries). The pages on the right update as you type. Click in the text and the preview jumps to that page.</p>
 <h3>How the pieces link</h3>
 <ul>
@@ -53,7 +57,9 @@ export const HELP_TOPICS: HelpTopic[] = [
     id: 'editor',
     group: 'Getting started',
     title: 'The editor',
+    summary: 'Writing storybooks and journals: snippet buttons, lists for journal refs, keywords and cards, and images.',
     html: html`
+${shot('storybook-tab', 'The Storybook tab with the text on the left and its pages on the right', 'The Storybook tab: the text on the left, the pages on the right. Click in the text and the pages follow.')}
 <p>Above the text area:</p>
 <ul>
   <li><strong>Snippet buttons</strong> (Scenario, Story banes, Locations, Reward, Entry...) insert a ready block at the cursor. Edit the placeholder text after.</li>
@@ -89,8 +95,8 @@ export const HELP_TOPICS: HelpTopic[] = [
 <h3>Back up first</h3>
 <p><strong>Backup</strong> &gt; <strong>Back up everything</strong> saves it all in one file. See <a data-topic="backup">Backup and moving to another computer</a>.</p>
 <p>Close the app in other tabs too, or they may save their old content back.</p>
-<p>Then click the red <strong>Reset</strong> button next to Help, or this one:</p>
-<p><button class="destructive" data-action="reset">Reset the app...</button></p>
+<p>Then click the red <strong>Reset</strong> button next to Help.</p>
+<p data-app-only>Or this one: <button class="destructive" data-action="reset">Reset the app...</button></p>
 `,
   },
   {
@@ -99,6 +105,7 @@ export const HELP_TOPICS: HelpTopic[] = [
     title: 'Sets and the card list',
     html: html`
 <p>Cards live in sets. The second bar of the toolbar is for the open set, and starts with its name.</p>
+${shot('set-bar', 'The set bar: set name, Language, Overview, Traits, Import, Save and more set actions', 'The set bar with a second edition set open.')}
 <table>
   <tr><th>Where</th><th>What's in it</th></tr>
   <tr><td>Name of the set</td><td>Switch to another set or make a <strong>new</strong> one. <strong>New set...</strong> asks for the edition and the card template. The <strong>demos</strong> are added as new sets too, to look at or start from.</td></tr>
@@ -158,6 +165,7 @@ export const HELP_TOPICS: HelpTopic[] = [
     title: 'Card fields',
     html: html`
 <p>Pick a card in the list and edit it in the middle. The preview on the right updates as you type. The fields shown depend on the type.</p>
+${cardAnatomy()}
 <table>
   <tr><td>Name, Level</td><td>Top bar of the card. Level can be any text.</td></tr>
   <tr><td>Type</td><td>Picks the frame and color. See <a data-topic="card-types">Card types</a>.</td></tr>
@@ -378,6 +386,7 @@ Dexterity d6 +1 +2</code></pre>
     group: 'Cards',
     title: 'Printing and export',
     html: html`
+${shot('export-panel', 'The Export panel with bleed and copies options and the PNG and PDF buttons', 'The Export panel, under the preview on the Cards tab.')}
 <table>
   <tr><td>PNG (this card)</td><td>The selected card as an image.</td></tr>
   <tr><td>PNG zip (all)</td><td>Every card as images, in a zip.</td></tr>

@@ -11,8 +11,9 @@ export interface HelpResult {
   snippet: SnippetPart[]
 }
 
-const BLOCK_TAGS = /<\/?(?:p|ul|ol|li|table|tr|td|th|h3|pre|br)\b[^>]*>/g
+const BLOCK_TAGS = /<\/?(?:p|ul|ol|li|table|tr|td|th|h3|pre|br|figure|figcaption)\b[^>]*>/g
 const ANY_TAG = /<[^>]+>/g
+const CALLOUTS = /<span class="callout[^"]*"[^>]*>[^<]*<\/span>/g
 const ENTITIES: Record<string, string> = { '&lt;': '<', '&gt;': '>', '&quot;': '"', '&amp;': '&' }
 const SNIPPET_BEFORE = 30
 const SNIPPET_LENGTH = 110
@@ -21,6 +22,7 @@ const PHRASE_WEIGHT = 10
 
 export function plainText(html: string): string {
   return html
+    .replace(CALLOUTS, '')
     .replace(BLOCK_TAGS, ' ')
     .replace(ANY_TAG, '')
     .replace(/&(?:lt|gt|quot|amp);/g, (entity) => ENTITIES[entity])

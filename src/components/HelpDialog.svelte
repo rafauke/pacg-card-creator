@@ -99,7 +99,10 @@
 <dialog bind:this={dialog} aria-labelledby="help-title" onclose={onClose} onclick={(e) => e.target === dialog && dialog.close()}>
   <header>
     <h1 id="help-title">Help</h1>
-    <button onclick={() => dialog.close()} aria-label="Close help">Close</button>
+    <div class="actions">
+      <a href="/help/{topic.id}/" target="_blank" rel="noopener">Open as page</a>
+      <button onclick={() => dialog.close()} aria-label="Close help">Close</button>
+    </div>
   </header>
   <div class="body">
     <nav aria-label="Help topics" bind:this={topicList}>
@@ -147,6 +150,8 @@
   dialog[open] { display: flex; }
   header { display: flex; align-items: center; justify-content: space-between; padding: 7px 10px 7px 16px; background: var(--band); color: #fff; }
   h1 { margin: 0; padding: 0; }
+  .actions { display: flex; align-items: center; gap: 14px; }
+  .actions a { color: #fff; font-size: 13px; }
   header button { background: transparent; border-color: var(--band-line); }
   header button:hover:not(:disabled) { background: rgb(255 255 255 / 0.16); border-color: #fff; }
   header button:focus-visible { outline-color: #fff; }
@@ -189,6 +194,23 @@
   article :global(th), article :global(td) { border: 1px solid var(--line); padding: 4px 8px; text-align: left; vertical-align: top; }
   article :global(th) { background: var(--band); border-color: var(--band); color: #fff; font-weight: 600; }
   article :global(a[data-topic]) { color: var(--accent); cursor: pointer; }
+  article :global(figure) { margin: 14px 0; }
+  article :global(figure img) { display: block; max-width: 100%; height: auto; border: 1px solid var(--line); }
+  article :global(figcaption) { font-size: 12.5px; color: var(--muted); margin-top: 5px; }
+  article :global(.anatomy) { display: flex; gap: 24px; align-items: flex-start; flex-wrap: wrap; }
+  article :global(.anatomy-card) { width: min(100%, 320px); padding: 0 30px; flex: none; }
+  article :global(.anatomy-frame) { position: relative; }
+  article :global(.anatomy-frame img) { width: 100%; border: none; }
+  article :global(.leader) { position: absolute; height: 2px; margin-top: -1px; background: #c8102e; box-shadow: 0 0 0 1px rgb(255 255 255 / 0.6); }
+  article :global(.leader::after) { content: ''; position: absolute; top: -2px; width: 6px; height: 6px; border-radius: 50%; background: #c8102e; box-shadow: 0 0 0 1px #fff; }
+  article :global(.leader.left::after) { right: -3px; }
+  article :global(.leader.right::after) { left: -3px; }
+  article :global(.callout) { position: absolute; transform: translateY(-50%); width: 24px; height: 24px; border-radius: 50%; background: #c8102e; color: #fff; border: 2px solid #fff; font: 700 12px/20px system-ui, sans-serif; text-align: center; box-shadow: 0 1px 4px rgb(0 0 0 / 0.5); }
+  article :global(.callout.left) { left: -28px; }
+  article :global(.callout.right) { right: -28px; }
+  article :global(.anatomy ol) { flex: 1; min-width: 220px; margin: 0; padding-left: 26px; }
+  article :global(.anatomy ol li) { margin: 0 0 6px; }
+  article :global(.anatomy figcaption) { flex-basis: 100%; }
   article :global(.tip) { border-left: 3px solid var(--accent); padding: 6px 12px; background: var(--tint); margin: 0 0 12px; }
   @media (max-width: 640px) {
     .body { grid-template-columns: 1fr; grid-template-rows: 160px 1fr; }

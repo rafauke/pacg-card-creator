@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+## [0.36.0] - 2026-12-18
+
+### Added
+- Help has a page for each topic, with screenshots. Card fields starts with a card whose parts are numbered and matched to the fields that fill them.
+
+## [0.35.0] - 2026-12-18
+
+### Added
+- Help is also a web page at editor.pacg.fans/help, so you can link to a topic or find it in a search. "Open as page" in Help opens the topic you're reading.
+
 ## [0.34.1] - 2026-12-18
 
 ### Changed
