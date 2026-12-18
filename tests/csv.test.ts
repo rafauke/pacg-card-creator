@@ -42,6 +42,12 @@ describe('csv', () => {
     expect(parseCsv(cardsToCsv(cards)).cards[0].imageRotation).toBe(-12.5)
   })
 
+  it('round-trips art mirror, off by default', () => {
+    const { cards } = parseCsv('name,type,image_mirror\nRing,item,yes\nSword,weapon,\nAxe,weapon,TRUE\n')
+    expect(cards.map((c) => c.imageMirror)).toEqual([true, false, true])
+    expect(parseCsv(cardsToCsv(cards)).cards.map((c) => c.imageMirror)).toEqual([true, false, true])
+  })
+
   it('round-trips the per-card bottom line, empty by default', () => {
     const { cards } = parseCsv('name,type,license_line\nOrc,monster,Art by Someone\nImp,monster,\n')
     expect(cards.map((c) => c.licenseLine)).toEqual(['Art by Someone', ''])

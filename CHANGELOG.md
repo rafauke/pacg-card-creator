@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+## [0.37.0] - 2026-12-18
+
+### Added
+- Drop an image on the Art part of Edit card to use it as art, or click the dashed box to pick a file.
+- Mirror flips the art left to right. Reset turns it off. In CSV it's the `image_mirror` column.
+
 ## [0.36.0] - 2026-12-18
 
 ### Added

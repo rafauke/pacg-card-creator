@@ -331,9 +331,9 @@ Dexterity d6 +1 +2</code></pre>
     title: 'Card art',
     html: html`
 <ul>
-  <li>In the <strong>Art</strong> part of Edit card, <strong>Upload</strong> adds an image to the set's library and uses it. Or type a library file name, or paste an <code>https://</code> link. The <strong>&times;</strong> clears it.</li>
+  <li>In the <strong>Art</strong> part of Edit card, drop an image file on the dashed box (or anywhere in the Art part), or click the box to choose one: it goes into the set's library and onto the card. Or type a library file name, or paste an <code>https://</code> link. The <strong>&times;</strong> clears it.</li>
   <li>Art always fills the art window. On second edition cards it sits on the card's paper, so see-through art looks printed on the card.</li>
-  <li><strong>Scale</strong>, <strong>Move X/Y</strong> and <strong>Rotate</strong> position the art. <strong>Reset</strong> puts it back.</li>
+  <li><strong>Scale</strong>, <strong>Move X/Y</strong> and <strong>Rotate</strong> position the art. <strong>Mirror</strong> flips it left to right. <strong>Reset</strong> puts it all back.</li>
 </ul>
 <p>New images are scaled down to <strong>Max art size</strong> (Set settings) and saved as WebP. 2100 px covers a full card at 600 DPI.</p>
 <p>The preview's <strong>show bleed + trim line</strong> shows what gets cut off when printing. Keep important parts inside the trim line.</p>

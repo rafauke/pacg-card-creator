@@ -49,6 +49,7 @@ export const CARD_FIELDS: CardField[] = [
   { column: 'image_x', key: 'imageX', what: 'Moves the art right (negative: left), in mm.', example: '2', json: '2' },
   { column: 'image_y', key: 'imageY', what: 'Moves the art down (negative: up), in mm.', example: '-3', json: '-3' },
   { column: 'image_rotation', key: 'imageRotation', what: 'Turns the art, in degrees.', example: '90', json: '90' },
+  { column: 'image_mirror', key: 'imageMirror', what: 'Flips the art left to right. <code>yes</code> or empty.', example: 'yes', json: 'true' },
   { column: 'set', key: 'set', what: 'Set name on this card. Empty: the set\'s own.', example: 'Ember Crown' },
   { column: 'set_icon', key: 'setIcon', what: 'Set icon on this card: an image library file name or a link. Empty: the set\'s own.', example: 'crown.png' },
   { column: 'license_line', key: 'licenseLine', what: 'License line on this card. Empty: the set\'s own.', example: 'Fan made, not official.' },

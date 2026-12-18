@@ -49,6 +49,7 @@ export function backSideFor(front: Card): Card {
     imageX: front.imageX,
     imageY: front.imageY,
     imageRotation: front.imageRotation,
+    imageMirror: front.imageMirror,
     set: front.set,
     setIcon: front.setIcon,
   })

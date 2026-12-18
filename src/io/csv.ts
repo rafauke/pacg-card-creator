@@ -64,6 +64,7 @@ export function cardsToCsv(cards: Card[], withIds = false): string {
     image_x: c.imageX,
     image_y: c.imageY,
     image_rotation: c.imageRotation,
+    image_mirror: c.imageMirror ? 'yes' : '',
     set: c.set,
     set_icon: c.setIcon.startsWith('data:') ? '' : c.setIcon,
     license_line: c.licenseLine,

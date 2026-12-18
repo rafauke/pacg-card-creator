@@ -41,6 +41,7 @@ export interface Card {
   imageX: number
   imageY: number
   imageRotation: number
+  imageMirror: boolean
   set: string
   setIcon: string
   number: string

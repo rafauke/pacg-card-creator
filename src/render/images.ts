@@ -94,13 +94,14 @@ export function placeArt(card: Card, img: HTMLImageElement, x: number, y: number
 export function drawArt(ctx: CanvasRenderingContext2D, card: Card, img: HTMLImageElement, x: number, y: number, w: number, h: number) {
   const p = placeArt(card, img, x, y, w, h)
   const degrees = card.imageRotation || 0
-  if (!degrees) {
+  if (!degrees && !card.imageMirror) {
     ctx.drawImage(img, p.x, p.y, p.w, p.h)
     return
   }
   ctx.save()
   ctx.translate(p.x + p.w / 2, p.y + p.h / 2)
   ctx.rotate((degrees * Math.PI) / 180)
+  if (card.imageMirror) ctx.scale(-1, 1)
   ctx.drawImage(img, -p.w / 2, -p.h / 2, p.w, p.h)
   ctx.restore()
 }

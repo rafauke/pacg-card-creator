@@ -133,6 +133,47 @@
     const [name] = await addLibraryImages([f])
     card[field] = name
   }
+
+  let artDragDepth = $state(0)
+
+  function isArtDrag(e: DragEvent) {
+    const types = e.dataTransfer?.types ?? []
+    return types.includes('Files') || types.includes('text/uri-list')
+  }
+
+  function artDragEnter(e: DragEvent) {
+    if (!isArtDrag(e)) return
+    e.preventDefault()
+    artDragDepth++
+  }
+
+  function artDragOver(e: DragEvent) {
+    if (!isArtDrag(e)) return
+    e.preventDefault()
+    e.dataTransfer!.dropEffect = 'copy'
+  }
+
+  function artDragLeave() {
+    artDragDepth = Math.max(0, artDragDepth - 1)
+  }
+
+  async function artDrop(e: DragEvent) {
+    if (!isArtDrag(e)) return
+    e.preventDefault()
+    artDragDepth = 0
+    const images = [...(e.dataTransfer?.files ?? [])].filter((f) => f.type.startsWith('image/'))
+    if (images.length) {
+      const [name] = await addLibraryImages([images[0]])
+      card.image = name
+      return
+    }
+    if (e.dataTransfer?.files.length) {
+      setStatus('That file is not an image')
+      return
+    }
+    const url = (e.dataTransfer?.getData('text/uri-list') ?? '').split(/\r?\n/).find((line) => line && !line.startsWith('#'))
+    if (url) card.image = url.trim()
+  }
 </script>
 
 <h2>Edit card</h2>
@@ -571,9 +612,14 @@
 
 {#if !noArt}
 <h3 class="section">Art</h3>
-<div class="hint section-hint">Fills the art window. Scale, move and rotate it to frame it.</div>
+<div class="art-drop" class:dragging={artDragDepth > 0} data-testid="art-drop" role="region" aria-label="Drop art here" ondragenter={artDragEnter} ondragover={artDragOver} ondragleave={artDragLeave} ondrop={artDrop}>
+<div class="hint section-hint">Fills the art window. Scale, move, rotate or mirror it to frame it.</div>
+<label class="drop-box">
+  {artDragDepth > 0 ? 'Drop to use as art' : 'Drop an image here, or click to choose one'}
+  <input id="upload" type="file" accept="image/*" hidden onchange={(e) => uploadImage(e.currentTarget.files, 'image')} />
+</label>
 <div class="row">
-  <div class="field" style:flex="2">
+  <div class="field">
     <label for="image">Image (library filename or URL)</label>
     <div class="clearable">
       <input id="image" list="image-names" bind:value={card.image} />
@@ -584,12 +630,6 @@
         <option value={n}></option>
       {/each}
     </datalist>
-  </div>
-  <div class="field" style:flex="0 0 auto">
-    <label for="upload">&nbsp;</label>
-    <label class="upload">
-      Upload<input id="upload" type="file" accept="image/*" hidden onchange={(e) => uploadImage(e.currentTarget.files, 'image')} />
-    </label>
   </div>
 </div>
 
@@ -622,9 +662,11 @@
       <input id="art-rotation" type="number" step="0.5" bind:value={card.imageRotation} />
     </div>
   </div>
-  <div class="field">
-    <button id="art-reset" onclick={() => { card.imageScale = 100; card.imageX = 0; card.imageY = 0; card.imageRotation = 0 }}>Reset</button>
+  <div class="field art-buttons">
+    <button id="art-mirror" type="button" aria-pressed={card.imageMirror} class:on={card.imageMirror} onclick={() => (card.imageMirror = !card.imageMirror)}>Mirror</button>
+    <button id="art-reset" onclick={() => { card.imageScale = 100; card.imageX = 0; card.imageY = 0; card.imageRotation = 0; card.imageMirror = false }}>Reset</button>
   </div>
+</div>
 </div>
 {/if}
 
@@ -683,6 +725,13 @@
   .section-hint { margin: 2px 0 10px; }
   .art-adjust > .field { flex: 1 1 40%; min-width: 0; }
   .art-adjust > .field:last-child { flex: 1 0 100%; }
+  .art-buttons { display: flex; gap: 6px; }
+  .art-buttons button.on { border-color: var(--accent); background: var(--tint); }
+  .art-drop { border-radius: 4px; outline: 2px dashed transparent; padding: 2px 6px 0; margin: 6px -6px 0; }
+  .art-drop > .section-hint { margin-top: 0; }
+  .art-drop.dragging { outline-color: var(--accent); }
+  .drop-box { display: flex; align-items: center; justify-content: center; min-height: 64px; margin-bottom: 10px; padding: 8px; border: 2px dashed var(--line); border-radius: 6px; color: var(--muted); font-size: 14px; text-align: center; cursor: pointer; }
+  .drop-box:hover, .art-drop.dragging .drop-box { border-color: var(--accent); color: var(--text); background: var(--tint); }
   .slider { display: flex; gap: 6px; align-items: center; }
   .slider input[type="range"] { flex: 1; min-width: 0; padding: 0; }
   .slider input[type="number"] { width: 4.5em; flex: 0 0 auto; }

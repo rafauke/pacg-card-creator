@@ -51,6 +51,7 @@ export function blankCard(overrides: Partial<Card> = {}): Card {
     imageX: 0,
     imageY: 0,
     imageRotation: 0,
+    imageMirror: false,
     set: '',
     setIcon: '',
     number: '',
@@ -65,6 +66,11 @@ function asString(v: unknown): string {
   return String(v)
 }
 
+
+function asFlag(v: unknown): boolean {
+  if (typeof v === 'boolean') return v
+  return /^(true|yes|y|1|x)$/i.test(String(v ?? '').trim())
+}
 
 function asNumber(v: unknown, fallback: number): number {
   const n = parseFloat(asString(v))
@@ -95,6 +101,8 @@ const ALIASES: Record<string, keyof Card> = {
   image_rotation: 'imageRotation',
   imagerotation: 'imageRotation',
   image_rotate: 'imageRotation',
+  image_mirror: 'imageMirror',
+  imagemirror: 'imageMirror',
   power: 'powers',
   text: 'powers',
   trait: 'traits',
@@ -175,6 +183,7 @@ export function cardFromRecord(rec: Record<string, unknown>): Card {
     imageX: asNumber(norm.imageX, 0),
     imageY: asNumber(norm.imageY, 0),
     imageRotation: asNumber(norm.imageRotation, 0),
+    imageMirror: asFlag(norm.imageMirror),
     set: asString(norm.set),
     setIcon: asString(norm.setIcon),
     number: '',
