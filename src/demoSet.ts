@@ -175,7 +175,7 @@ export const EMBER_CROWN_CARDS: Card[] = [
     atLocation: 'When you fail a check to defeat a bane, suffer 1 Fire damage.',
     toClose: 'Succeed at a Disable or Perception 5 + # check.',
     whenClosed: 'Read journal entry [[cellar]].',
-    deck: parseDeckList('Monster 1/2/3; Barrier 2/2/3; Weapon 0/1/1; Spell 0/0/1; Armor 0/1/1; Item 2/2/2; Blessing 1/1/1'),
+    deck: parseDeckList('Monster 1/2/3; Barrier 2/2/3; Weapon 0/1/1; Spell 0/0/1; Armor 0/1/1; Item 2/2/2; Ally 0/0/0; Blessing 1/1/1'),
   },
   {
     name: 'Market',

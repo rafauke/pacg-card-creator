@@ -1,7 +1,8 @@
-import { getTypeDef } from '../cardTypes'
+import { getTypeDef, type CardTypeDef, type CustomLayout } from '../cardTypes'
 import { ATTRIBUTES, CHARACTER_DECK_TYPES } from '../character'
 import { LABEL_FONT } from '../render/fonts'
-import type { BoxLayer, CharacterDeckDef, DeckTableDef, FrameCheck, FrameDef, FrameLayers, Rect, SkillsTableDef } from './pacg2e'
+import { tintedTexture, type TextureName, type Tint } from './openTextures'
+import { PACG2E, type BoxLayer, type CharacterDeckDef, type DeckTableDef, type FrameCheck, type FrameDef, type FrameLayers, type Rect, type SkillsTableDef } from './pacg2e'
 
 const PX_PER_MM = 24
 const WIDTH_MM = 63
@@ -9,6 +10,9 @@ const HEIGHT_MM = 88
 const INK = '#000000'
 const WHITE = '#ffffff'
 const PARCHMENT = '#e2d6a8'
+const PAPER_TINT: Tint = ['#e1d4a2', '#dccd97']
+const ART_SHADOW = 'rgba(30, 15, 0, 0.6)'
+const ART_SHADOW_MM = 1.8
 const BORDER_MM = 1.5
 const BORDER_RADIUS_MM = 2.2
 const BAR_LINE_MM = 0.32
@@ -45,7 +49,8 @@ interface Palette {
 
 interface OpenFrame {
   type: string
-  tint: [string, string]
+  tint: Tint
+  texture: TextureName
   art?: Draw
   title?: Bar
   dark?: number
@@ -57,6 +62,7 @@ interface OpenFrame {
 export interface OpenFrameImages {
   frame: () => HTMLCanvasElement
   cut: () => HTMLCanvasElement
+  paper: HTMLCanvasElement | null
   layers: FrameLayers
 }
 
@@ -66,11 +72,11 @@ const BOTTOM: Bar = { edge: 83.52, middle: 84.1 }
 const ROSTER_TITLE: Bar = { edge: 8.5, middle: 7.8 }
 const ROSTER_BOTTOM: Bar = { edge: 58.5, middle: 59.1 }
 
-const BLUE: [string, string] = ['#b9cad8', '#86a2b8']
-const BROWN: [string, string] = ['#ab8d50', '#7b5f27']
-const SALMON: [string, string] = ['#dfae8e', '#c98258']
-const GREEN: [string, string] = ['#88a94c', '#54772a']
-const TEAL: [string, string] = ['#abc5bd', '#6f978c']
+const BLUE: Tint = ['#b9cad8', '#86a2b8']
+const BROWN: Tint = ['#ab8d50', '#7b5f27']
+const SALMON: Tint = ['#dfae8e', '#c98258']
+const GREEN: Tint = ['#88a94c', '#54772a']
+const TEAL: Tint = ['#abc5bd', '#6f978c']
 
 const ellipse = (x: number, y: number, rx: number, ry: number): Draw => (ctx) => ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2)
 
@@ -102,6 +108,7 @@ const proxyBoxes: OpenFrame['boxes'] = (_, colors) => [['traits', flatBox(TRAITS
 const roleFrame: OpenFrame = {
   type: 'character-role',
   tint: BROWN,
+  texture: 'deco',
   art: ROLE_OVAL,
   title: ROLE_TITLE,
   boxes: (_, colors) => [
@@ -113,25 +120,27 @@ const roleFrame: OpenFrame = {
 const TYPE_BAR: Draw = (ctx) => fillBox(ctx, [36.5, 7.83, 63, 11.43], getTypeDef('monster').color)
 
 const FRAMES: Record<string, OpenFrame> = {
-  'monster-2': { type: 'monster', tint: BLUE, art: SIDE_OVAL, ring: 0.24, boxes: standardBoxes },
-  'ally-2': { type: 'ally', tint: BROWN, art: SIDE_OVAL, boxes: standardBoxes },
+  'monster-2': { type: 'monster', tint: BLUE, texture: 'acanthus', art: SIDE_OVAL, ring: 0.24, boxes: standardBoxes },
+  'ally-2': { type: 'ally', tint: BROWN, texture: 'deco', art: SIDE_OVAL, boxes: standardBoxes },
   'blessing-1': {
     type: 'blessing',
     tint: BROWN,
+    texture: 'deco',
     art: SIDE_OVAL,
     boxes: (def, colors) => [...standardBoxes(def, colors), ['hour', flatBox(HOUR_BOX, colors.dark)]],
   },
-  'story-bane-2': { type: 'story-bane', tint: GREEN, art: SIDE_OVAL, decorate: TYPE_BAR, boxes: standardBoxes },
-  'story-bane-barrier': { type: 'story-bane', tint: GREEN, art: SWEEP, decorate: TYPE_BAR, boxes: standardBoxes },
-  'weapon-2': { type: 'weapon', tint: TEAL, art: PANEL, boxes: standardBoxes },
-  'armor-1': { type: 'armor', tint: SALMON, art: PANEL, dark: 0.62, boxes: standardBoxes },
-  'item-2': { type: 'item', tint: BROWN, art: PANEL, boxes: standardBoxes },
-  barrier: { type: 'barrier', tint: BLUE, art: SWEEP, boxes: standardBoxes },
-  'spell-2': { type: 'spell', tint: SALMON, art: SWEEP, boxes: standardBoxes },
-  scourge: { type: 'scourge', tint: BLUE, art: SWEEP, decorate: markerCircle, boxes: (_, colors) => [['powers', powersBox(colors)]] },
+  'story-bane-2': { type: 'story-bane', tint: GREEN, texture: 'acanthus', art: SIDE_OVAL, decorate: TYPE_BAR, boxes: standardBoxes },
+  'story-bane-barrier': { type: 'story-bane', tint: GREEN, texture: 'acanthus', art: SWEEP, decorate: TYPE_BAR, boxes: standardBoxes },
+  'weapon-2': { type: 'weapon', tint: TEAL, texture: 'flourish', art: PANEL, boxes: standardBoxes },
+  'armor-1': { type: 'armor', tint: SALMON, texture: 'flourish', art: PANEL, dark: 0.62, boxes: standardBoxes },
+  'item-2': { type: 'item', tint: BROWN, texture: 'deco', art: PANEL, boxes: standardBoxes },
+  barrier: { type: 'barrier', tint: BLUE, texture: 'acanthus', art: SWEEP, boxes: standardBoxes },
+  'spell-2': { type: 'spell', tint: SALMON, texture: 'flourish', art: SWEEP, boxes: standardBoxes },
+  scourge: { type: 'scourge', tint: BLUE, texture: 'grunge', art: SWEEP, decorate: markerCircle, boxes: (_, colors) => [['powers', powersBox(colors)]] },
   location: {
     type: 'location',
     tint: BLUE,
+    texture: 'grunge',
     art: SWEEP,
     boxes: (def, colors) => [
       ['powers', powersBox(colors)],
@@ -142,6 +151,7 @@ const FRAMES: Record<string, OpenFrame> = {
   cohort: {
     type: 'cohort',
     tint: SALMON,
+    texture: 'flourish',
     art: LARGE_OVAL,
     boxes: (_, colors) => [
       ['powers', powersBox(colors)],
@@ -152,6 +162,7 @@ const FRAMES: Record<string, OpenFrame> = {
   supporter: {
     type: 'supporter',
     tint: BLUE,
+    texture: 'deco',
     art: LARGE_OVAL,
     boxes: (_, colors) => [
       ['powers', powersBox(colors)],
@@ -159,11 +170,12 @@ const FRAMES: Record<string, OpenFrame> = {
       ['traits', flatBox([36.55, 76.21, 63, 82.56], colors.main)],
     ],
   },
-  'henchman-proxy': { type: 'henchman-proxy', tint: GREEN, art: LARGE_OVAL, boxes: proxyBoxes },
-  'villain-proxy': { type: 'villain-proxy', tint: GREEN, art: LARGE_OVAL, boxes: proxyBoxes },
+  'henchman-proxy': { type: 'henchman-proxy', tint: GREEN, texture: 'acanthus', art: LARGE_OVAL, boxes: proxyBoxes },
+  'villain-proxy': { type: 'villain-proxy', tint: GREEN, texture: 'acanthus', art: LARGE_OVAL, boxes: proxyBoxes },
   character: {
     type: 'character-front',
     tint: BROWN,
+    texture: 'deco',
     art: CHARACTER_OVAL,
     boxes: (def, colors) => [
       ['table', characterDeckTable(def.characterDeck!, colors)],
@@ -173,6 +185,7 @@ const FRAMES: Record<string, OpenFrame> = {
   'character-skills': {
     type: 'character-skills',
     tint: BROWN,
+    texture: 'deco',
     art: SKILLS_OVAL,
     boxes: (def, colors) => [
       ['traits', flatBox([36.55, 76.59, 63, 82.56], colors.main)],
@@ -180,18 +193,25 @@ const FRAMES: Record<string, OpenFrame> = {
       ['skills', skillsTable(def.skills!, colors)],
     ],
   },
-  'role-alt-front': { type: 'character-role-alt-front', tint: BROWN, art: CHARACTER_OVAL, boxes: (_, colors) => [['powers', powersBox(colors)]] },
+  'role-alt-front': { type: 'character-role-alt-front', tint: BROWN, texture: 'deco', art: CHARACTER_OVAL, boxes: (_, colors) => [['powers', powersBox(colors)]] },
   role: roleFrame,
   'role-alt': roleFrame,
-  wildcard: { type: 'wildcard', tint: BROWN, boxes: () => [] },
-  roster: { type: 'bane-roster', tint: BROWN, boxes: () => [] },
+  wildcard: { type: 'wildcard', tint: BROWN, texture: 'grunge', boxes: () => [] },
+  roster: { type: 'bane-roster', tint: BROWN, texture: 'grunge', boxes: () => [] },
 }
 
-const drawn = new Map<OpenFrame, OpenFrameImages>()
+const drawn = new Map<OpenFrame, Promise<OpenFrameImages>>()
+
+function mixedChannels(color: string, target: number, amount: number): number[] {
+  return [1, 3, 5].map((i) => parseInt(color.slice(i, i + 2), 16)).map((c) => Math.round(c + (target - c) * amount))
+}
 
 function mix(color: string, target: number, amount: number): string {
-  const channels = [1, 3, 5].map((i) => parseInt(color.slice(i, i + 2), 16))
-  return `rgb(${channels.map((c) => Math.round(c + (target - c) * amount)).join(',')})`
+  return `rgb(${mixedChannels(color, target, amount).join(',')})`
+}
+
+function mixHex(color: string, target: number, amount: number): string {
+  return `#${mixedChannels(color, target, amount).map((c) => c.toString(16).padStart(2, '0')).join('')}`
 }
 
 function paletteOf(color: string, dark = DARK, ring = dark): Palette {
@@ -334,12 +354,29 @@ function cornerCircle(ctx: CanvasRenderingContext2D, [x, y, radius]: FrameDef['c
   ctx.stroke()
 }
 
-function paintFrame(ctx: CanvasRenderingContext2D, { art, tint, title = TITLE, decorate }: OpenFrame, colors: Palette, landscape: boolean, openArt: boolean) {
+function artShadow(ctx: CanvasRenderingContext2D, color: string) {
+  ctx.save()
+  ctx.clip()
+  ctx.shadowColor = ART_SHADOW
+  ctx.shadowBlur = ART_SHADOW_MM * PX_PER_MM
+  ctx.strokeStyle = color
+  ctx.lineWidth = ART_RING_MM
+  ctx.stroke()
+  ctx.restore()
+}
+
+function paintFrame(
+  ctx: CanvasRenderingContext2D,
+  { art, tint, title = TITLE, decorate }: OpenFrame,
+  colors: Palette,
+  { landscape, openArt, texture, paper }: { landscape: boolean; openArt: boolean; texture: HTMLCanvasElement | null; paper: HTMLCanvasElement | null },
+) {
   const background = ctx.createLinearGradient(0, 0, landscape ? WIDTH_MM : 0, landscape ? 0 : HEIGHT_MM)
   background.addColorStop(0, tint[0])
   background.addColorStop(1, tint[1])
   ctx.fillStyle = background
   ctx.fillRect(0, 0, WIDTH_MM, HEIGHT_MM)
+  if (texture) ctx.drawImage(texture, 0, 0, WIDTH_MM, HEIGHT_MM)
   if (art) {
     ctx.beginPath()
     art(ctx)
@@ -347,6 +384,13 @@ function paintFrame(ctx: CanvasRenderingContext2D, { art, tint, title = TITLE, d
     ctx.fillStyle = PARCHMENT
     ctx.fill()
     ctx.globalCompositeOperation = 'source-over'
+    if (paper && !openArt) {
+      ctx.save()
+      ctx.clip()
+      ctx.drawImage(paper, 0, 0, WIDTH_MM, HEIGHT_MM)
+      ctx.restore()
+    }
+    artShadow(ctx, colors.ring)
     ctx.strokeStyle = colors.ring
     ctx.lineWidth = ART_RING_MM
     ctx.stroke()
@@ -373,24 +417,46 @@ function paintEdges(ctx: CanvasRenderingContext2D, corner: FrameDef['corner'], c
   ctx.fill('evenodd')
 }
 
-export function openFrameImages(id: string, def: FrameDef): OpenFrameImages | null {
-  const open = FRAMES[id]
-  if (!open) return null
-  const known = drawn.get(open)
-  if (known) return known
+async function drawOpenFrame(open: OpenFrame, def: FrameDef): Promise<OpenFrameImages> {
   const colors = paletteOf(getTypeDef(open.type).color, open.dark, open.ring)
   const landscape = def.landscape ?? false
+  const [texture, paper] = await Promise.all([tintedTexture(open.texture, open.tint, landscape), open.art ? tintedTexture('paper', PAPER_TINT) : null])
   const boxes = open.boxes(def, colors)
   const layers: FrameLayers = {
     order: [...boxes.map(([layer]) => layer), ...(def.wildcard ? ['wildcard' as const] : []), ...(def.roster ? ['roster' as const] : []), 'edges'],
     above: { edges: paint((ctx) => paintEdges(ctx, def.corner, colors.main, landscape)) },
   }
   for (const [layer, draw] of boxes) layers[layer] = paint(draw)
-  const images: OpenFrameImages = {
-    frame: once((ctx) => paintFrame(ctx, open, colors, landscape, false)),
-    cut: once((ctx) => paintFrame(ctx, open, colors, landscape, true)),
+  return {
+    frame: once((ctx) => paintFrame(ctx, open, colors, { landscape, openArt: false, texture, paper })),
+    cut: once((ctx) => paintFrame(ctx, open, colors, { landscape, openArt: true, texture, paper })),
+    paper,
     layers,
   }
+}
+
+export function openFrameImages(id: string, def: FrameDef): Promise<OpenFrameImages> | null {
+  const open = FRAMES[id]
+  if (!open) return null
+  const images = drawn.get(open) ?? drawOpenFrame(open, def)
   drawn.set(open, images)
   return images
+}
+
+const CUSTOM_BASES: Record<Exclude<CustomLayout, 'tracker'>, string> = { boon: 'item-2', bane: 'monster-2', support: 'cohort' }
+const customFrames = new Map<string, OpenFrame>()
+
+export function customTint(color: string): Tint {
+  return [mixHex(mixHex(color, 160, 0.55), 255, 0.25), mixHex(color, 128, 0.45)]
+}
+
+export function customFrameImages(type: CardTypeDef, def: FrameDef = PACG2E.frames[CUSTOM_BASES[type.custom as keyof typeof CUSTOM_BASES]]): { def: FrameDef; images: Promise<OpenFrameImages> } | null {
+  if (!type.custom || type.custom === 'tracker') return null
+  const base = CUSTOM_BASES[type.custom]
+  const key = `${type.id}|${type.color}|${type.custom}`
+  const open = customFrames.get(key) ?? { ...FRAMES[base], type: type.id, tint: customTint(type.color) }
+  customFrames.set(key, open)
+  const images = drawn.get(open) ?? drawOpenFrame(open, def)
+  drawn.set(open, images)
+  return { def: { ...def, typeLabel: type.label }, images }
 }

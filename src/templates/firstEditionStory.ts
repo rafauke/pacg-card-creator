@@ -6,7 +6,7 @@ import { drawDescriptionBack, layOutDescription } from './firstEditionBack'
 import { FIRST_EDITION_FONT } from './firstEditionFonts'
 import {
   BLACK, BODY_MIN_SIZE, BODY_SIZE, BODY_STEP, BOX_MAX_GROWTH, CARD_BOX, INNER, PAGE_HEIGHT, PAGE_WIDTH, PAPER, WHITE, WINDOW, WINDOW_RADIUS,
-  drawFooter, drawTextBox, drawTitle, drawTop, drawWindow, fillBox, fillFitted, fitSections, roundedPath, textSections, trimGaps,
+  drawFooter, drawTextBox, drawTitle, drawTop, drawWindow, fillBox, fillFitted, fitSections, printed, printedAsIs, roundedPath, textSections, trimGaps,
   type Box, type Ctx, type Palette,
 } from './firstEditionParts'
 import type { CardDrawing } from './template'
@@ -68,7 +68,7 @@ function drawRow(ctx: Ctx, [left, top, right, bottom]: Box, fill: string, line: 
 
 function scenarioTable(card: Card, colors: StoryPalette): Table {
   const henchmen = listLines(card.list)
-  const rows = henchmen.length ? henchmen : ['None']
+  const rows = henchmen.length ? henchmen : [printed('None')]
   return {
     height: ROW * (2 + rows.length),
     draw(ctx, top) {
@@ -77,8 +77,8 @@ function scenarioTable(card: Card, colors: StoryPalette): Table {
         drawRow(ctx, row(i), fill, colors.line)
         drawCell(ctx, row(i), text, color, { weight, inset: TABLE_INSET })
       }
-      cell(0, villainLine(card.villain), colors.main, WHITE, 700)
-      cell(1, 'Henchmen:', colors.panel, colors.ink, 700)
+      cell(0, villainLine(card.villain, printed), colors.main, WHITE, 700)
+      cell(1, `${printed('Henchmen')}:`, colors.panel, colors.ink, 700)
       rows.forEach((name, i) => cell(i + 2, name, WHITE, colors.ink, 400))
     },
   }
@@ -97,7 +97,7 @@ function adventureTable(card: Card, colors: StoryPalette, compact: boolean): Tab
   return {
     height: HEADER + rowHeight * rows.length,
     draw(ctx, top) {
-      drawOrderHeader(ctx, 'Complete these scenarios, in this order:', top, colors)
+      drawOrderHeader(ctx, printedAsIs('Complete these scenarios, in this order:'), top, colors)
       rows.forEach((name, i) => {
         const box: Box = [TABLE[0], top + HEADER + i * rowHeight, TABLE[1], top + HEADER + (i + 1) * rowHeight]
         drawRow(ctx, box, WHITE, colors.line)
@@ -137,7 +137,7 @@ function adventurePathTable(card: Card, colors: StoryPalette): Table {
   return {
     height: HEADER + rows * ROW,
     draw(ctx, top) {
-      drawOrderHeader(ctx, 'Complete these adventures, in this order:', top, colors)
+      drawOrderHeader(ctx, printedAsIs('Complete these adventures, in this order:'), top, colors)
       drawSplitTable(ctx, adventures.map((name, i) => ({ key: String(i + 1), name })), top + HEADER, { rows, gap: 0, keyWidth: 16, ink: colors.ink, line: colors.line })
     },
   }
@@ -150,7 +150,7 @@ function drawReward(ctx: Ctx, card: Card, colors: StoryPalette, extra: number): 
   fillBox(ctx, [0, REWARD_TOP + extra, PAGE_WIDTH, top], colors.panel)
   fillBox(ctx, [0, line, PAGE_WIDTH, line + 0.8], '#a39c8d')
   ctx.fillStyle = colors.main
-  fillFitted(ctx, 'REWARD', PAGE_WIDTH / 2, top - 1, 60, 6.1, { outline: PAPER, outlineWidth: 1, weight: 900 })
+  fillFitted(ctx, printed('Reward'), PAGE_WIDTH / 2, top - 1, 60, 6.1, { outline: PAPER, outlineWidth: 1, weight: 900 })
   const blocks = trimGaps(parseBlocks(card.reward))
   const width = TABLE[1] - TABLE[0] - 2 * REWARD_PAD
   for (let size = BODY_SIZE; ; size -= BODY_STEP) {
@@ -170,7 +170,7 @@ export function drawStoryFront(ctx: Ctx, drawing: CardDrawing, _colors: Palette,
   const table = id === 'scenario' ? scenarioTable(card, colors) : id === 'adventure' ? adventureTable(card, colors, hasBox) : adventurePathTable(card, colors)
   const gap = hasBox ? BOX_GAP : 0
   const available = BOX_BOTTOM - gap - table.height - TABLE_MIN_TOP
-  const box = hasBox ? fitSections(ctx, textSections({ powers: card.powers, flavor: '' }, STORY_FIELDS[id].during!.toUpperCase()), available, CARD_BOX) : null
+  const box = hasBox ? fitSections(ctx, textSections({ powers: card.powers, flavor: '' }, printed(STORY_FIELDS[id].during!)), available, CARD_BOX) : null
   const boxHeight = box ? Math.max(box.height, Math.min(DEFAULT_BOX[id], available)) : 0
   const bottom = BOX_BOTTOM + extra
   const tableTop = bottom - boxHeight - gap - table.height
@@ -232,8 +232,8 @@ export function drawScenarioBack(ctx: Ctx, drawing: CardDrawing, _colors: Palett
     const name: Box = [left + PLAYERS_WIDTH - 0.4, top, right, top + ROW]
     drawRow(ctx, key, colors.main, colors.line)
     drawRow(ctx, name, colors.main, colors.line)
-    drawCell(ctx, key, 'Players', WHITE, { weight: 700, center: true })
-    drawCell(ctx, name, 'Locations', WHITE, { weight: 700 })
+    drawCell(ctx, key, printed('Players'), WHITE, { weight: 700, center: true })
+    drawCell(ctx, name, printed('Locations'), WHITE, { weight: 700 })
   }
   const textTop = tableBottom + SCENARIO_TEXT_PAD[0]
   const spare = panelBottom - SCENARIO_TEXT_PAD[1] - textTop - text.height

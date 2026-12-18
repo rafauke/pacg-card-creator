@@ -1,6 +1,7 @@
 import { ATTRIBUTES } from './character'
 import { sheetGroups } from './characterLink'
 import type { Edition } from './cardTypes'
+import { firstEditionFrameWordsOn } from './firstEditionWords'
 import { frameWordsOn, wordKey as frameKey } from './frameWords'
 import { plural } from './plural'
 import { cardProgress, setWordsBesideTraits, translatedWord, uniqueWords, wordKey, type Translation } from './translation'
@@ -36,7 +37,7 @@ export function setWords(cards: Card[], edition: Edition): SetWords {
   return {
     traits,
     skills: setWordsBesideTraits(cards).filter((w) => !known.has(wordKey(w))),
-    frame: edition === '2e' ? uniqueWords([...cards.flatMap(frameWordsOn), ...sheetWords(cards)]) : [],
+    frame: edition === '2e' ? uniqueWords([...cards.flatMap(frameWordsOn), ...sheetWords(cards)]) : uniqueWords(cards.flatMap(firstEditionFrameWordsOn)),
   }
 }
 

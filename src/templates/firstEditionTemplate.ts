@@ -6,10 +6,12 @@ import { CHARACTER_COLORS, ROLE_COLORS, TOKEN_COLORS, drawCharacterFront, drawCh
 import { LOCATION_COLORS, drawLocationBack, drawLocationFront } from './firstEditionLocation'
 import { STORY_COLORS, drawAdventureBack, drawScenarioBack, drawStoryFront } from './firstEditionStory'
 import {
-  BLACK, WHITE, PAGE_WIDTH, PAGE_HEIGHT, INNER, INNER_RADIUS, WINDOW, TITLE_BAND, BOX_BOTTOM, BOX_MAX_GROWTH, fontOf, fitSections, textSections, fillBox, roundedPath, fillFitted, strokedText, drawSetCircle, drawTop, drawTitle, drawTraits, drawTextBox, drawFooter, drawWindow,
+  BLACK, WHITE, PAGE_WIDTH, PAGE_HEIGHT, INNER, INNER_RADIUS, WINDOW, TITLE_BAND, BOX_BOTTOM, BOX_MAX_GROWTH, fontOf, fitSections, printed, usePrintedWords, textSections, fillBox, roundedPath, fillFitted, strokedText, drawSetCircle, drawTop, drawTitle, drawTraits, drawTextBox, drawFooter, drawWindow,
   type Ctx, type Box, type Palette,
 } from './firstEditionParts'
 import { cardBackUrl } from './pacg2e'
+import { drawTracker } from './trackerCard'
+import { FIRST_EDITION_FONT } from './firstEditionFonts'
 import type { CardDrawing, CardTemplate, DrawResult } from './template'
 
 const boon = (main: string, title: string, panel: string): Palette => ({ main, title, panel, titleText: BLACK, headerText: WHITE })
@@ -27,6 +29,15 @@ const PALETTES: Record<string, Palette> = {
   monster: bane('#f26722', '#f68446', '#faaf82'),
   'henchman-1e': bane('#e81e26', '#e81e26', '#f3957a'),
   'villain-1e': bane('#954248', '#954248', '#c2938c'),
+}
+
+function lighter(color: string, amount: number): string {
+  return `#${[1, 3, 5].map((i) => parseInt(color.slice(i, i + 2), 16)).map((c) => Math.round(c + (255 - c) * amount).toString(16).padStart(2, '0')).join('')}`
+}
+
+function customPainter(color: string, layout: string): [Palette, Painter] {
+  const colors = layout === 'bane' ? bane(color, color, lighter(color, 0.45)) : boon(color, lighter(color, 0.75), lighter(color, 0.55))
+  return [colors, drawBoonOrBane]
 }
 
 const BORDER_OVERLAP = 0.1
@@ -54,16 +65,16 @@ function drawTypeBox(ctx: Ctx, kind: string, colors: Palette): number {
   fillBox(ctx, [left, COLUMN_TOP, right, COLUMN_TOP + 8], colors.main)
   fillBox(ctx, [left, COLUMN_TOP + 8, right, COLUMN_TOP + 15], colors.panel)
   ctx.fillStyle = WHITE
-  fillFitted(ctx, 'TYPE', center, COLUMN_TOP + 5.7, 24, 5)
+  fillFitted(ctx, printed('Type'), center, COLUMN_TOP + 5.7, 24, 5)
   ctx.fillStyle = BLACK
-  fillFitted(ctx, kind.toUpperCase(), center, COLUMN_TOP + 13.2, 24, 5)
+  fillFitted(ctx, printed(kind), center, COLUMN_TOP + 13.2, 24, 5)
   return COLUMN_TOP + 17.1
 }
 
 function drawChecks(ctx: Ctx, label: string, checks: ParsedCheck[], top: number, colors: Palette): number {
   const [left, right] = COLUMN
   const center = (left + right) / 2
-  const lines = headerLines(ctx, label, right - left - 3)
+  const lines = headerLines(ctx, printed(label), right - left - 3)
   const headerBottom = top + 2.9 + Math.max(1, lines.length) * 4
   fillBox(ctx, [left, top, right, headerBottom], colors.main)
   ctx.fillStyle = colors.headerText
@@ -73,14 +84,14 @@ function drawChecks(ctx: Ctx, label: string, checks: ParsedCheck[], top: number,
     if (i > 0) {
       fillBox(ctx, [left, y, right, y + 5.4], colors.main)
       ctx.fillStyle = colors.headerText
-      fillFitted(ctx, check.connector || 'OR', center, y + 4.5, 24, 5)
+      fillFitted(ctx, printed(check.connector || 'Or'), center, y + 4.5, 24, 5)
       y += 5.4
     }
     const skills = check.skills.length ? check.skills : check.difficulty ? [] : ['None']
     const height = skills.length * 5 + (check.difficulty ? 23.2 : 2.9)
     fillBox(ctx, [left, y - 0.05, right, y + height], colors.panel)
     ctx.fillStyle = BLACK
-    skills.forEach((skill, k) => fillFitted(ctx, skill.toUpperCase(), center, y + 4.9 + k * 5, 24.5, 5))
+    skills.forEach((skill, k) => fillFitted(ctx, skill.trim().toLowerCase() === 'none' ? printed('None') : skill.toUpperCase(), center, y + 4.9 + k * 5, 24.5, 5))
     if (check.difficulty) {
       const middle = y + skills.length * 5 + 11.6
       ctx.beginPath()
@@ -162,11 +173,16 @@ const PAINTERS: Record<string, [Palette, Painter]> = {
 
 async function draw(drawing: CardDrawing): Promise<DrawResult> {
   const { ctx, card, settings, pxPerMm, bleedMm } = drawing
-  const { id } = getTypeDef(card.type)
-  const painter = PAINTERS[id]
+  const { id, custom, color } = getTypeDef(card.type)
+  if (custom === 'tracker') {
+    await firstEditionFontsReady()
+    return drawTracker(drawing, { family: FIRST_EDITION_FONT, weight: 400, boldWeight: 700, border: BLACK, main: color, dark: color, pale: lighter(color, 0.75), paper: '#f3ecdb' })
+  }
+  const painter = custom ? customPainter(color, custom) : PAINTERS[id]
   if (!painter) return { overflow: false, missing: 'type' }
   const [colors, paint] = painter
   await firstEditionFontsReady()
+  usePrintedWords(settings.frameWords)
   const scale = (settings.cardWidthMm * pxPerMm) / PAGE_WIDTH
   const pageHeight = (settings.cardHeightMm * pxPerMm) / scale
   const extra = pageHeight - PAGE_HEIGHT
@@ -194,4 +210,4 @@ async function draw(drawing: CardDrawing): Promise<DrawResult> {
   return { overflow, missing: null }
 }
 
-export const firstEditionTemplate: CardTemplate = { id: 'open1e', name: 'Open 1e (simple shapes)', edition: '1e', cardBackUrl: cardBackUrl(), draw }
+export const firstEditionTemplate: CardTemplate = { id: 'open1e', name: 'Open 1e (simple shapes)', edition: '1e', note: 'First edition cards drawn in code. You can add your own card types, like the traders and fleets of the expansions.', ownTypes: true, cardBackUrl: cardBackUrl(), draw }

@@ -4,7 +4,7 @@
   import { backSideFor, backSideType, isBackSide } from '../edition'
   import { STORY_FIELDS } from '../storyCard'
   import { addLibraryImages, app, deleteCharacter, duplicateCharacterOf, rememberTraits, setEdition, setStatus } from '../state.svelte'
-  import { CARD_TYPES, CATEGORY_LABELS, cardKind, defaultCheckLabel, getTypeDef, isArtOnPaper, isInEdition, isKnownType, levelForNewType, typeKinds, type CardCategory } from '../cardTypes'
+  import { allCardTypes, CATEGORY_LABELS, cardKind, defaultCheckLabel, getTypeDef, isArtOnPaper, isInEdition, isKnownType, levelForNewType, typeKinds, type CardCategory } from '../cardTypes'
   import { blankCard, newId } from '../cards'
   import { KIND_NOUN, groupMembers, joinCharacter, linkGroups, linkKind, memberLabel, setLinkedField, unlinkedNamesakes } from '../characterLink'
   import { DECK_SIZES, DECK_TYPES, locationSections, deckTotals } from '../location'
@@ -32,7 +32,9 @@
   const setTraits = $derived(listTraits(app.project.traits, app.project.cards))
   const typeId = $derived(getTypeDef(card.type).id)
   const CATEGORIES: CardCategory[] = ['boon', 'bane', 'support', 'other']
-  const offeredTypes = $derived(CARD_TYPES.filter((t) => isInEdition(t.id, edition)))
+  const offeredTypes = $derived(allCardTypes().filter((t) => !t.custom && isInEdition(t.id, edition)))
+  const ownTypes = $derived(allCardTypes().filter((t) => t.custom))
+  const customLayout = $derived(getTypeDef(card.type).custom)
   const backSide = $derived(backSideType(card.type, edition))
   const twoSided = $derived(backSide !== null || isBackSide(card.type))
   const isToken = $derived(typeId === 'token' || typeId === 'token-back')
@@ -164,6 +166,13 @@
             {/each}
           </optgroup>
         {/each}
+        {#if ownTypes.length}
+          <optgroup label="Your types">
+            {#each ownTypes as t (t.id)}
+              <option value={t.id}>{t.label}</option>
+            {/each}
+          </optgroup>
+        {/if}
       </select>
     </div>
     {#if !isKnownType(card.type)}
@@ -305,7 +314,7 @@
   </div>
 {/if}
 
-{#if !['character-front', 'character-skills', 'character-role', 'character-role-alt', 'character-role-alt-front', 'token', 'token-back', 'wildcard', 'bane-roster'].includes(typeId)}
+{#if customLayout !== 'tracker' && !['character-front', 'character-skills', 'character-role', 'character-role-alt', 'character-role-alt-front', 'token', 'token-back', 'wildcard', 'bane-roster'].includes(typeId)}
 {#if !twoSided}{@render traitsField()}{/if}
 {#if edition === '2e'}
 <div class="field">
@@ -504,6 +513,20 @@
   <textarea id="powers" rows="3" use:suggestRefs={cardTextSuggestions} bind:value={card.powers}></textarea>
   <div class="hint"># = adventure level symbol. The table grows up when cells wrap or the text needs more lines; everything shrinks only when it hits the title.</div>
 </div>
+{:else if customLayout === 'tracker'}
+<div class="field">
+  <label for="powers">Text over the art</label>
+  <textarea id="powers" rows="3" use:suggestRefs={cardTextSuggestions} bind:value={card.powers}></textarea>
+</div>
+<div class="field">
+  <label for="subtype">Column heading</label>
+  <input id="subtype" placeholder="Name" bind:value={card.subtype} />
+</div>
+<div class="field">
+  <label for="list">List (one per line, [x] = already checked)</label>
+  <textarea id="list" rows="8" placeholder={'e.g.\nFalsin Deek\n[x] Smiths of Wati'} bind:value={card.list}></textarea>
+  <div class="hint">Two columns, at least 6 rows each.</div>
+</div>
 {:else if typeId === 'character-role-alt-front'}
 <div class="field">
   <label for="powers">Powers</label>
@@ -539,7 +562,7 @@
   </div>
 {/if}
 
-{#if !twoSided && !isToken && !(unprintedFlavor && !card.flavor.trim()) && typeId !== 'character-role-alt-front' && typeId !== 'wildcard' && typeId !== 'bane-roster' && !PROXY_TYPES.includes(typeId)}
+{#if customLayout !== 'tracker' && !twoSided && !isToken && !(unprintedFlavor && !card.flavor.trim()) && typeId !== 'character-role-alt-front' && typeId !== 'wildcard' && typeId !== 'bane-roster' && !PROXY_TYPES.includes(typeId)}
 <div class="field">
   <label for="flavor">{unprintedFlavor ? 'Description (not printed in first edition; use the token back)' : typeId === 'character-front' ? 'Description' : typeId === 'character-role' || typeId === 'character-role-alt' ? 'Role text (under the role name)' : 'Flavor text'}</label>
   <textarea id="flavor" rows="2" use:suggestRefs={cardTextSuggestions} bind:value={card.flavor}></textarea>

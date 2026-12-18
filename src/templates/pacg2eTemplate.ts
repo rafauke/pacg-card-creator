@@ -49,4 +49,4 @@ async function draw({ ctx, card, settings, pxPerMm, bleedMm, art, setIcon }: Car
   return { overflow, missing: null }
 }
 
-export const pacg2eTemplate: CardTemplate = { id: PACG2E.id, name: 'PACG 2e', edition: '2e', cardBackUrl: cardBackUrl(), draw }
+export const pacg2eTemplate: CardTemplate = { id: PACG2E.id, name: 'PACG 2e', edition: '2e', note: 'The Pathfinder 2e blank frames, like Core Set and Curse of the Crimson Throne. Only the standard card types.', ownTypes: false, cardBackUrl: cardBackUrl(), draw }

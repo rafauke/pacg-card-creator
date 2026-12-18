@@ -25,7 +25,7 @@ Open http://localhost:5173. Other scripts: `pnpm test`, `pnpm check`, `pnpm buil
 
 ## Card frames
 
-The frames in `public/templates/pacg2e` come from the free Pathfinder Adventure Card Game blank templates on DriveThruRPG. They belong to Paizo and aren't covered by the MIT license. This project follows Paizo's [Community Use Policy](https://paizo.com/licenses/communityuse). "Open 2e" and the first edition cards don't use them, those are drawn in code.
+The frames in `public/templates/pacg2e` come from the free Pathfinder Adventure Card Game blank templates on DriveThruRPG. They belong to Paizo and aren't covered by the MIT license. This project follows Paizo's [Community Use Policy](https://paizo.com/licenses/communityuse). "Open 2e" and the first edition cards don't use them, those are drawn in code. The Open 2e textures in `public/templates/open2e` are made from CC0 images.
 
 ## Where things are
 

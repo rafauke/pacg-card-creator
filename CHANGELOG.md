@@ -2,6 +2,36 @@
 
 ## [Unreleased]
 
+## [0.31.2] - 2026-12-18
+
+### Fixed
+- First edition cards can be translated in full: card types, check labels, Powers, location, scenario and character labels can now be translated under "Printed on the frame" and in Words.
+
+## [0.31.1] - 2026-12-17
+
+### Fixed
+- Adding cards from a set file no longer drops the set's own card types.
+
+## [0.31.0] - 2026-12-17
+
+### Added
+- Open 2e and Open 1e sets can have their own card types, like the traders, ships and mythic paths of the 1e expansions. Add them under Types in the set bar: a name, a color and a layout (boon, bane, support, or a sideways tracker with a list to check off). Types can be copied from another set, and come along when you copy cards.
+
+### Changed
+- New set... asks for the edition and the card template in one dialog.
+- Sets with their own types can't be opened by older versions of the app.
+
+## [0.30.1] - 2026-12-17
+
+### Fixed
+- Open 2e locations with two traits and a special trait no longer have a gap in the traits box.
+- Empty deck size cells on 2e locations show 0.
+
+## [0.30.0] - 2026-12-17
+
+### Changed
+- The Open 2e template now has textured backgrounds and parchment behind the art.
+
 ## [0.29.1] - 2026-12-17
 
 ### Fixed

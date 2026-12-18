@@ -17,9 +17,9 @@ export function scenarioLocations(list: string): ScenarioLocation[] {
   })
 }
 
-export function villainLine(villain: string): string {
-  const name = villain.trim() || 'None'
-  return `${name.includes(',') ? 'Villains' : 'Villain'}: ${name}`
+export function villainLine(villain: string, word = (english: string) => english): string {
+  const name = villain.trim() || word('None')
+  return `${word(name.includes(',') ? 'Villains' : 'Villain')}: ${name}`
 }
 
 export interface StoryFields {

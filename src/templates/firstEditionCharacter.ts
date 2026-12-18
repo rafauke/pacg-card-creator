@@ -6,7 +6,7 @@ import { layOutDescription } from './firstEditionBack'
 import { FIRST_EDITION_FONT } from './firstEditionFonts'
 import {
   BLACK, BODY_MIN_SIZE, BODY_SIZE, BODY_STEP, INNER, PAGE_HEIGHT, PAGE_WIDTH, PAPER, TITLE_BAND, TITLE_BASELINE, WHITE, WINDOW, WINDOW_RADIUS,
-  drawFooter, drawTop, drawTraits, fillBox, fillFitted, fontOf, roundedPath,
+  drawFooter, drawTop, drawTraits, fillBox, fillFitted, fontOf, printed, roundedPath,
   type Box, type Ctx, type Palette,
 } from './firstEditionParts'
 import type { CardDrawing } from './template'
@@ -167,7 +167,7 @@ function handSizeRow(card: Card, scale: number, right: number): Row[] {
     draw(ctx, top, height) {
       const baseline = top + height / 2 + size * 0.35
       ctx.fillStyle = BLACK
-      fillFitted(ctx, 'HAND SIZE', TEXT_LEFT, baseline, 60, size, { align: 'left' })
+      fillFitted(ctx, printed('Hand size'), TEXT_LEFT, baseline, 60, size, { align: 'left' })
       fillFitted(ctx, count, VALUE_CENTER, baseline, 30, size, { weight: 400 })
       feats.forEach((feat, i) => {
         const left = FEAT_LEFT + i * pitch
@@ -189,7 +189,7 @@ function proficiencyRows(card: Card, scale: number, right: number): Row[] {
     draw(ctx, top, height) {
       const baseline = top + height / 2 + size * 0.35
       ctx.fillStyle = BLACK
-      if (r === 0) fillFitted(ctx, 'PROFICIENT WITH', TEXT_LEFT, baseline, 62, size, { align: 'left' })
+      if (r === 0) fillFitted(ctx, printed('Proficient with'), TEXT_LEFT, baseline, 62, size, { align: 'left' })
       line.forEach(({ name, checked }, i) => {
         const room = PROFICIENCY_WIDTH - side - 2.5
         const width = Math.min(room, measureTextWithSymbols(ctx, name, fontOf(size, 400)))
@@ -236,7 +236,7 @@ function powersTable(ctx: Ctx, card: Card, scale: number, pageWidth: number, col
       fillBox(target, [LEFT, top, right, top + total], WHITE)
       fillBox(target, [LEFT, top, right, top + BAR], colors.main)
       target.fillStyle = WHITE
-      fillFitted(target, 'POWERS', TEXT_LEFT, top + 6.3, 100, 7, { align: 'left' })
+      fillFitted(target, printed('Powers'), TEXT_LEFT, top + 6.3, 100, 7, { align: 'left' })
       let y = top + BAR
       const drawRow = (row: Row, rowHeight: number, last: boolean) => {
         row.draw(target, y, rowHeight)
@@ -287,13 +287,13 @@ function skillsTable(card: Card, scale: number, colors: Palette): SkillsTable {
       fillBox(ctx, [LEFT, SKILLS_TOP, SKILLS_RIGHT, SKILLS_TOP + height], WHITE)
       fillBox(ctx, [LEFT, SKILLS_TOP, SKILLS_RIGHT, SKILLS_TOP + SKILLS_BAR], colors.main)
       ctx.fillStyle = WHITE
-      fillFitted(ctx, 'SKILLS', TEXT_LEFT, SKILLS_TOP + 6.6, 80, 7, { align: 'left' })
+      fillFitted(ctx, printed('Skills'), TEXT_LEFT, SKILLS_TOP + 6.6, 80, 7, { align: 'left' })
       let y = SKILLS_TOP + SKILLS_BAR
       groups.forEach((group, i) => {
         if (i) fillBox(ctx, [LEFT, y - 0.25, SKILLS_RIGHT, y + 0.25], colors.main)
         const baseline = y + rowHeight / 2 + size * 0.36
         ctx.fillStyle = BLACK
-        fillFitted(ctx, ATTRIBUTES[i].toUpperCase(), TEXT_LEFT, baseline, 48, size, { align: 'left' })
+        fillFitted(ctx, printed(ATTRIBUTES[i]), TEXT_LEFT, baseline, 48, size, { align: 'left' })
         fillFitted(ctx, group.die, DIE_LEFT, baseline, 15, size, { weight: 400, align: 'left' })
         const pitch = Math.min(SKILL_FEAT_PITCH, (SKILLS_RIGHT - SKILL_FEAT_LEFT) / Math.max(1, group.feats.length))
         group.feats.forEach((feat, k) => {
@@ -361,12 +361,12 @@ const LIST_LINE = '#937252'
 function drawCardsList(ctx: Ctx, card: Card, right: number) {
   fillBox(ctx, [LIST_LEFT, LIST_BAR[0], right, LIST_BAR[1]], BLACK)
   ctx.fillStyle = WHITE
-  fillFitted(ctx, 'CARDS LIST', LIST_LEFT + 2, 57.6, 100, 7, { align: 'left' })
+  fillFitted(ctx, printed('Cards list'), LIST_LEFT + 2, 57.6, 100, 7, { align: 'left' })
   CHARACTER_DECK_TYPES.forEach((type, i) => {
     const [count = '', ...feats] = deckCounts(card.characterDeck[type])
     const baseline = 67 + i * LIST_ROW
     ctx.fillStyle = BLACK
-    fillFitted(ctx, type.toUpperCase(), LIST_LEFT + 1.8, baseline, 32, 7, { align: 'left' })
+    fillFitted(ctx, printed(type), LIST_LEFT + 1.8, baseline, 32, 7, { align: 'left' })
     fillFitted(ctx, /^[0-]?$/.test(count) ? '—' : count, 145.5, baseline + 0.2, 14, 8)
     const pitch = Math.min(LIST_FEAT_PITCH, (right - LIST_FEAT_LEFT) / Math.max(1, feats.length))
     feats.forEach((feat, k) => {
@@ -392,7 +392,7 @@ export function drawCharacterFront(ctx: Ctx, drawing: CardDrawing, colors: Palet
   drawTop(ctx, drawing, colors, { label: 'Character', shiftX: width - PAGE_WIDTH, artArea: isCutOut(art) ? undefined : areas.picture })
   ctx.fillStyle = WHITE
   const favored = card.favoredCard.trim().toUpperCase()
-  const favoredWidth = favored ? Math.max(fillFitted(ctx, 'FAVORED CARD TYPE:', right, 33.6, 80, 7, { align: 'right' }), fillFitted(ctx, favored, right, 40.4, 80, 7, { align: 'right' })) : 0
+  const favoredWidth = favored ? Math.max(fillFitted(ctx, `${printed('Favored card type')}:`, right, 33.6, 80, 7, { align: 'right' }), fillFitted(ctx, favored, right, 40.4, 80, 7, { align: 'right' })) : 0
   fillFitted(ctx, card.name.toUpperCase(), LIST_NAME_LEFT, 39.9, right - LIST_NAME_LEFT - (favoredWidth ? favoredWidth + 5 : 0), NAME_SIZE, { align: 'left' })
   drawCardsList(ctx, card, right)
   drawTraits(ctx, card, null, null, { x: right, top: 119.7, align: 'right' })

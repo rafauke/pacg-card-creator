@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { Card } from '../types'
   import { app, setEdition } from '../state.svelte'
+  import { firstEditionFrameWordsOn } from '../firstEditionWords'
   import { frameWordsOn, withFrameWord, wordKey as frameKey } from '../frameWords'
   import { cardProgress, cardSlots, cardWords, numberMismatch, oldEnglish, setText, setWord, translatedWord, wordKey, type Slot, type Translation } from '../translation'
 
@@ -8,7 +9,7 @@
 
   const slots = $derived(cardSlots(card))
   const words = $derived(cardWords(card))
-  const frame = $derived(setEdition() === '2e' ? frameWordsOn(card) : [])
+  const frame = $derived(setEdition() === '2e' ? frameWordsOn(card) : firstEditionFrameWordsOn(card))
   const progress = $derived(cardProgress(card, translation))
 
   const textOf = (slot: Slot) => translation.cards[card.id]?.[slot.key]?.text ?? ''

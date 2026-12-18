@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { blankCard } from '../src/cards'
+import { FIRST_EDITION_FRAME_WORDS } from '../src/firstEditionWords'
 import { FRAME_WORDS } from '../src/frameWords'
 import { checkSummary, checkTranslation, setWords } from '../src/translationCheck'
 import { cardSlots, emptyTranslation, setText } from '../src/translation'
@@ -68,7 +69,15 @@ describe('translation check', () => {
     expect(setWords(list, '2e').frame.filter((w) => !all.has(w.toLowerCase()))).toEqual([])
   })
 
-  it('does not ask for frame words in first edition', () => {
-    expect(check(cards(), emptyTranslation(), '1e').words.frame).toEqual([])
+  it('asks for first edition frame words', () => {
+    const item = blankCard({ id: 'lamp', name: 'Lamp', type: 'item', check: 'Craft 6', powers: 'Bury this card.' })
+    expect(check([item], emptyTranslation(), '1e').words.frame).toEqual(['Item', 'Check to Acquire', 'Powers'])
+  })
+
+  it('every first edition frame word it asks for can be typed in', () => {
+    const all = new Set(FIRST_EDITION_FRAME_WORDS.flatMap((g) => g.words.map((w) => w.toLowerCase())))
+    const types = ['weapon', 'loot', 'henchman-1e', 'villain-1e', 'location', 'location-back', 'scenario', 'scenario-back', 'adventure', 'adventure-back', 'adventure-path', 'adventure-path-back', 'character-front', 'character-skills', 'character-role', 'token', 'token-back']
+    const list = types.map((type) => blankCard({ name: 'X', type, check: 'Combat 9\nOr: None', powers: 'Text', handSize: '4', proficiencies: 'Light Armors', favoredCard: 'Weapon' }))
+    expect(setWords(list, '1e').frame.filter((w) => !all.has(w.toLowerCase()))).toEqual([])
   })
 })

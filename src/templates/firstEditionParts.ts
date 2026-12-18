@@ -3,6 +3,7 @@ import { drawAdjustedIcon, drawArt } from '../render/images'
 import { PARAGRAPH_GAP_LINES, drawLayout, fillTextWithSymbols, layoutBlocks, measureTextWithSymbols, parseBlocks, type Block, type FontSpec, type Layout } from '../render/richText'
 import type { Card } from '../types'
 import { cardBottomLine } from '../bottomLine'
+import { frameWord, type FrameWords } from '../frameWords'
 import { FIRST_EDITION_FONT } from './firstEditionFonts'
 import type { CardDrawing } from './template'
 
@@ -46,6 +47,16 @@ export const BODY_PARAGRAPH_GAP = 0.75
 export const DARK_ART = 110
 const BOTTOM_DROP = 159.1
 
+let frameWords: FrameWords = {}
+
+export function usePrintedWords(words: FrameWords | undefined) {
+  frameWords = words ?? {}
+}
+
+export const printedAsIs = (word: string): string => frameWord(frameWords, word)
+
+export const printed = (word: string): string => printedAsIs(word).toUpperCase()
+
 export const fontOf = (size: number, weight = 700): string => `${weight} ${size}px "${FIRST_EDITION_FONT}"`
 
 export interface Section {
@@ -70,7 +81,7 @@ export function trimGaps(blocks: Block[]): Block[] {
   return textAt.length ? blocks.slice(textAt[0], textAt[textAt.length - 1] + 1) : []
 }
 
-export function textSections(card: Pick<Card, 'powers' | 'flavor'>, title = 'POWERS'): Section[] {
+export function textSections(card: Pick<Card, 'powers' | 'flavor'>, title = printed('Powers')): Section[] {
   const sections: Section[] = [{ title, blocks: [] }]
   for (const block of parseBlocks(card.powers)) {
     if (block.kind === 'para' && block.heading) sections.push({ title: block.runs.map((r) => r.text).join(''), blocks: [] })
@@ -180,7 +191,7 @@ export function drawSetCircle(ctx: Ctx, { settings, setIcon }: CardDrawing, colo
 export function drawTop(ctx: Ctx, { card, art }: CardDrawing, colors: Palette, opts: { label?: string; artArea?: Box; shiftX?: number; atBottom?: boolean } = {}) {
   const { shiftX = 0, atBottom = false } = opts
   const drop = atBottom ? BOTTOM_DROP : 0
-  const label = (opts.label ?? getTypeDef(card.type).label).toUpperCase()
+  const label = printed(opts.label ?? getTypeDef(card.type).label)
   const level = label ? card.level.trim() : ''
   const levelRight = LEVEL_RIGHT + shiftX
   ctx.font = fontOf(10, 900)

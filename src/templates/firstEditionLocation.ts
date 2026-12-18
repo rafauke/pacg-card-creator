@@ -4,7 +4,7 @@ import type { Card, DeckList } from '../types'
 import { drawDescriptionBack } from './firstEditionBack'
 import {
   BLACK, BOX_MAX_GROWTH, INNER, WHITE, WINDOW,
-  drawFooter, drawTextBox, drawTitle, drawTop, drawWindow, fillBox, fillFitted, fitSections, trimGaps,
+  drawFooter, drawTextBox, drawTitle, drawTop, drawWindow, fillBox, fillFitted, fitSections, printed, trimGaps,
   type Box, type BoxStyle, type Ctx, type Palette, type Section,
 } from './firstEditionParts'
 import type { CardDrawing } from './template'
@@ -24,7 +24,7 @@ const DECK_GAP = 7.8
 const artAreaOf = (extra: number): Box => [WINDOW[0], WINDOW[1], WINDOW[2], ART_BOTTOM + extra]
 
 function sectionsOf(card: Card): Section[] {
-  return locationSections(card.type, '1e').map(({ key, heading }) => ({ title: heading.toUpperCase(), blocks: trimGaps(parseBlocks(card[key])) }))
+  return locationSections(card.type, '1e').map(({ key, heading }) => ({ title: printed(heading), blocks: trimGaps(parseBlocks(card[key])) }))
 }
 
 function drawDeckList(ctx: Ctx, deck: DeckList, bottom: number) {
@@ -32,13 +32,13 @@ function drawDeckList(ctx: Ctx, deck: DeckList, bottom: number) {
   const top = bottom - DECK_ROW * (DECK_TYPES.length + 1)
   fillBox(ctx, [left - 0.5, top - 0.5, right + 0.5, bottom + 0.5], LOCATION_COLORS.main)
   ctx.fillStyle = WHITE
-  fillFitted(ctx, 'DECK LIST', (left + right) / 2, top + 5.8, right - left - 4, 6)
+  fillFitted(ctx, printed('Deck list'), (left + right) / 2, top + 5.8, right - left - 4, 6)
   DECK_TYPES.forEach((type, i) => {
     const y = top + DECK_ROW * (i + 1)
     fillBox(ctx, [left, y, DECK_SPLIT - 0.25, y + DECK_ROW - 0.5], WHITE)
     fillBox(ctx, [DECK_SPLIT + 0.25, y, right, y + DECK_ROW - 0.5], WHITE)
     ctx.fillStyle = LOCATION_COLORS.titleOutline!
-    fillFitted(ctx, type.toUpperCase(), (left + DECK_SPLIT) / 2, y + 5.5, DECK_SPLIT - left - 3, 6, { weight: 400 })
+    fillFitted(ctx, printed(type), (left + DECK_SPLIT) / 2, y + 5.5, DECK_SPLIT - left - 3, 6, { weight: 400 })
     fillFitted(ctx, deck[type][0].trim() || '0', (DECK_SPLIT + right) / 2, y + 5.5, right - DECK_SPLIT - 3, 6, { weight: 400 })
   })
 }

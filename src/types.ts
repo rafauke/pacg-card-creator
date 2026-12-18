@@ -3,6 +3,7 @@ import type { Roster } from './roster'
 import type { SpecialTrait } from './specialTrait'
 import type { Translations } from './translation'
 import type { FrameWords } from './frameWords'
+import type { CustomType } from './cardTypes'
 
 export interface Card {
   id: string
@@ -82,6 +83,7 @@ export interface Settings {
   setIconRotation: number
   journalId: string
   frameWords?: FrameWords
+  customTypes?: CustomType[]
 }
 
 export interface TraitNote {

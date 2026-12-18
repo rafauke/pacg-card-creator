@@ -11,6 +11,18 @@ export interface CardTypeDef {
   color: string
   aliases?: string[]
   edition?: Edition
+  custom?: CustomLayout
+}
+
+export const CUSTOM_LAYOUTS = ['boon', 'bane', 'support', 'tracker'] as const
+
+export type CustomLayout = (typeof CUSTOM_LAYOUTS)[number]
+
+export interface CustomType {
+  id: string
+  label: string
+  color: string
+  layout: CustomLayout
 }
 
 export const CARD_TYPES: CardTypeDef[] = [
@@ -50,6 +62,20 @@ export const CARD_TYPES: CardTypeDef[] = [
   { id: 'bane-roster', label: 'Bane Roster', category: 'support', color: '#923f8c', aliases: ['roster', 'story-bane-roster'], edition: '2e' },
 ]
 
+let customTypes: () => CustomType[] = () => []
+
+export function useCustomTypes(source: () => CustomType[]) {
+  customTypes = source
+}
+
+export function allCardTypes(): CardTypeDef[] {
+  return [...CARD_TYPES, ...customTypes().map(({ id, label, color, layout }) => ({ id, label, color, category: 'support' as const, custom: layout }))]
+}
+
+export function customTypeId(label: string): string {
+  return `custom-${normalizeTypeId(label)}`
+}
+
 export function normalizeTypeId(raw: string): string {
   return raw.trim().toLowerCase().replace(/[\s_]+/g, '-')
 }
@@ -59,7 +85,7 @@ export const CATEGORY_LABELS: Record<CardCategory, string> = { boon: 'Boons', ba
 export function resolveTypeId(raw: string): string | null {
   const key = normalizeTypeId(raw)
   if (!key) return null
-  return CARD_TYPES.find((t) => t.id === key || normalizeTypeId(t.label) === key || t.aliases?.includes(key))?.id ?? null
+  return allCardTypes().find((t) => t.id === key || normalizeTypeId(t.label) === key || t.aliases?.includes(key))?.id ?? null
 }
 
 export function isKnownType(type: string): boolean {
@@ -67,13 +93,13 @@ export function isKnownType(type: string): boolean {
 }
 
 export function getTypeDef(type: string): CardTypeDef {
-  const found = CARD_TYPES.find((t) => t.id === resolveTypeId(type))
+  const found = allCardTypes().find((t) => t.id === resolveTypeId(type))
   if (found) return found
   return { id: normalizeTypeId(type), label: type.trim() || 'Card', category: 'other', color: '#555555' }
 }
 
 export function isInEdition(type: string, edition: Edition): boolean {
-  const def = CARD_TYPES.find((t) => t.id === resolveTypeId(type))
+  const def = allCardTypes().find((t) => t.id === resolveTypeId(type))
   return !!def && (def.edition ?? edition) === edition
 }
 
@@ -104,7 +130,9 @@ export function storyBaneKind(subtype: string): string {
 }
 
 export function defaultCheckLabel(type: string): string {
-  const { id, category } = getTypeDef(type)
+  const { id, category, custom } = getTypeDef(type)
+  if (custom === 'boon') return 'Check to Acquire'
+  if (custom === 'bane') return 'Check to Defeat'
   if (id === 'loot') return ''
   if (category === 'boon') return 'Check to Acquire'
   if (category === 'bane' || id === 'scourge') return 'Check to Defeat'
@@ -124,8 +152,8 @@ export function levelForNewType(level: string, from: string, to: string, edition
 const FIRST_EDITION_LANDSCAPE = ['character-front', 'character-skills', 'character-role']
 
 export function isLandscape(type: string, edition: Edition = '2e'): boolean {
-  const { id } = getTypeDef(type)
-  return id === 'bane-roster' || (edition === '1e' && FIRST_EDITION_LANDSCAPE.includes(id))
+  const { id, custom } = getTypeDef(type)
+  return id === 'bane-roster' || custom === 'tracker' || (edition === '1e' && FIRST_EDITION_LANDSCAPE.includes(id))
 }
 
 const ART_ON_PAPER_TYPES = new Set(['weapon', 'armor', 'item'])
@@ -140,4 +168,9 @@ export function isArtOnPaper(card: Card): boolean {
 
 export function cardColor(card: Card): string {
   return getTypeDef(card.type).color
+}
+
+export function mergeCustomTypes(kept: CustomType[] = [], incoming: CustomType[] = []): CustomType[] {
+  const ids = new Set(kept.map((t) => t.id))
+  return [...kept, ...incoming.filter((t) => !ids.has(t.id))]
 }

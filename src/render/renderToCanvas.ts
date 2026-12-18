@@ -4,6 +4,7 @@ import { loadImage, resolveImageSrc } from './images'
 import { templateFor } from '../templates'
 import type { MissingPart } from '../templates/template'
 import { setMark } from '../cards'
+import { getTypeDef } from '../cardTypes'
 
 export interface RenderResult {
   canvas: HTMLCanvasElement
@@ -36,11 +37,11 @@ export async function renderToCanvas(
   const ctx = canvas.getContext('2d')!
 
   const { overflow, missing } = await templateFor(settings.template).draw({ ctx, card, settings, pxPerMm, bleedMm, art, setIcon })
-  if (missing) drawPlaceholder(ctx, card.name, missing)
+  if (missing) drawPlaceholder(ctx, card.name, missing, !!getTypeDef(card.type).custom)
   return { canvas, overflow, missing }
 }
 
-function drawPlaceholder(ctx: CanvasRenderingContext2D, name: string, missing: MissingPart) {
+function drawPlaceholder(ctx: CanvasRenderingContext2D, name: string, missing: MissingPart, custom: boolean) {
   const { width, height } = ctx.canvas
   ctx.clearRect(0, 0, width, height)
   ctx.fillStyle = '#555555'
@@ -51,5 +52,5 @@ function drawPlaceholder(ctx: CanvasRenderingContext2D, name: string, missing: M
   ctx.font = `500 ${Math.round(width / 14)}px "${LABEL_FONT}"`
   ctx.fillText(name.toUpperCase(), width / 2, height / 2 - width / 12, width * 0.9)
   ctx.font = `400 ${Math.round(width / 20)}px "${LABEL_FONT}"`
-  ctx.fillText(missing === 'type' ? 'No frame for this type' : 'Template frames missing', width / 2, height / 2 + width / 12, width * 0.9)
+  ctx.fillText(custom ? 'Your own types need Open 2e' : missing === 'type' ? 'No frame for this type' : 'Template frames missing', width / 2, height / 2 + width / 12, width * 0.9)
 }

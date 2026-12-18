@@ -23,5 +23,7 @@ export interface CardTemplate {
   name: string
   edition: Edition
   cardBackUrl: string
+  note: string
+  ownTypes: boolean
   draw(drawing: CardDrawing): Promise<DrawResult>
 }

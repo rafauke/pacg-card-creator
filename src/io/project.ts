@@ -12,11 +12,13 @@ import { parseTraitNotes } from '../traits'
 import { parseTranslations, type Translations } from '../translation'
 import { refuseNewerVersion } from './formatVersion'
 
-export const SET_VERSION = 2
+export const SET_VERSION = 3
+const VERSION_WITH_LANGUAGES = 2
 const VERSION_WITHOUT_LANGUAGES = 1
 
-export function stampVersion<T extends { translations?: Translations }>(project: T): T & { version: number } {
-  return { ...project, version: Object.keys(project.translations ?? {}).length ? SET_VERSION : VERSION_WITHOUT_LANGUAGES }
+export function stampVersion<T extends { translations?: Translations; settings?: Partial<Settings> }>(project: T): T & { version: number } {
+  if (project.settings?.customTypes?.length) return { ...project, version: SET_VERSION }
+  return { ...project, version: Object.keys(project.translations ?? {}).length ? VERSION_WITH_LANGUAGES : VERSION_WITHOUT_LANGUAGES }
 }
 
 export interface ParsedProject {

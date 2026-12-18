@@ -99,10 +99,11 @@ export const HELP_TOPICS: HelpTopic[] = [
 <p>Cards live in sets. The second bar of the toolbar is for the open set, and starts with its name.</p>
 <table>
   <tr><th>Where</th><th>What's in it</th></tr>
-  <tr><td>Name of the set</td><td>Switch to another set or make a <strong>new</strong> one. The <strong>demos</strong> are added as new sets too, to look at or start from.</td></tr>
+  <tr><td>Name of the set</td><td>Switch to another set or make a <strong>new</strong> one. <strong>New set...</strong> asks for the edition and the card template. The <strong>demos</strong> are added as new sets too, to look at or start from.</td></tr>
   <tr><td>Language</td><td>Translate the set's cards. See <a data-topic="card-languages">Languages</a>.</td></tr>
   <tr><td>Overview</td><td>What's in the set, in numbers. See <a data-topic="card-overview">Overview of a set</a>.</td></tr>
   <tr><td>Traits</td><td>The set's traits with your notes. See <a data-topic="card-traits">Traits</a>.</td></tr>
+  <tr><td>Types</td><td>The set's own card types, in Open 2e and Open 1e sets. See <a data-topic="card-types">Card types</a>.</td></tr>
   <tr><td>Import</td><td><strong>Add cards</strong> from a CSV or JSON file to the set, or <strong>Replace all cards</strong> with the ones in the file. See <a data-topic="card-csv">CSV</a>. <strong>Add images</strong> adds art to the set's image library without placing it. <strong>Set file</strong> opens a saved <code>.zip</code> (or an older <code>.json</code>) as a new set.</td></tr>
   <tr><td>Save</td><td><strong>Set file</strong> is a <code>.zip</code> with every card, image and setting, plus the linked journal. The safe way to back up or share a set. <strong>CSV</strong> is the cards only.</td></tr>
   <tr><td>...</td><td><strong>Rename</strong> the set. <strong>Shrink images</strong> scales down and recompresses its images to the max art size. <strong>Clear</strong> empties the set, <strong>Delete</strong> removes it.</td></tr>
@@ -192,6 +193,21 @@ export const HELP_TOPICS: HelpTopic[] = [
   <tr><td>Wildcard</td><td>Six boxes, each with a title and text. Empty ones print as empty boxes.</td></tr>
   <tr><td>Bane Roster</td><td>A grid of story banes with levels, e.g. <code>Thug (0)</code>, and text below. <code>#</code> prints the adventure level symbol.</td></tr>
 </table>
+<h3>Your own types</h3>
+<p>Sets with the Open 2e or Open 1e template can have their own card types, like the traders, ships and mythic paths of the first edition expansions. <strong>Types</strong> in the set bar adds them: a name, a color and a layout. They show up under <strong>Your types</strong> in the type list. <strong>Copy types from another set</strong> in the same dialog reuses types you made before.</p>
+<ol>
+  <li>Make a set with <strong>New set...</strong> and pick Open 2e or Open 1e, or switch the template of a set you have in <strong>Set settings</strong>.</li>
+  <li>Click <strong>Types</strong> in the set bar. Type a name, pick a color and a layout, then <strong>Add</strong>.</li>
+  <li>Add a card and pick the type under <strong>Your types</strong>. Fill it in like any other card.</li>
+</ol>
+<table>
+  <tr><th>Layout</th><th>Looks like</th></tr>
+  <tr><td>boon</td><td>An item: check to acquire, powers, traits.</td></tr>
+  <tr><td>bane</td><td>A monster: check to defeat, powers, traits.</td></tr>
+  <tr><td>support</td><td>Art and powers, like a cohort or a 1e trader.</td></tr>
+  <tr><td>tracker</td><td>A sideways card with art, a line of text and a two-column list to check off, like the Mummy's Mask bazaar. One entry per line; <code>[x]</code> prints a ticked box.</td></tr>
+</table>
+<p>The types belong to the set. Copying a card to another set brings its type along. Older versions of the app can't open a set that has its own types. The PACG 2e frames can't draw them; those cards show a gray placeholder.</p>
 `,
   },
   {
@@ -227,7 +243,7 @@ export const HELP_TOPICS: HelpTopic[] = [
     group: 'Cards',
     title: 'First edition sets',
     html: html`
-<p>Pick <strong>New first edition set</strong> in the set menu to make cards for the first edition of the game. The edition is set when you make the set and can't be changed later, since the two editions have different card types and rules wording.</p>
+<p>Pick <strong>New set...</strong> in the set menu, then <strong>First edition</strong>, to make cards for the first edition of the game. The edition is set when you make the set and can't be changed later, since the two editions have different card types and rules wording.</p>
 <p><strong>Add first edition demo</strong> in the same menu adds a set with an example of every type.</p>
 <ul>
   <li><strong>Types</strong>: weapon, spell, armor, item, ally, blessing, loot, monster, barrier, henchman, villain, location, scenario, adventure, Adventure Path, character, role and token.</li>
@@ -239,6 +255,7 @@ export const HELP_TOPICS: HelpTopic[] = [
   <li><strong>Story cards</strong>: scenarios, adventures and Adventure Paths. <strong>+ Back side</strong> makes the back. Lists have one entry per line. Locations on a scenario's back get their player counts by themselves (1, 1, 1, 2, 3, 4, 5, 6); start a line with a number to set your own, like <code>1-6 Death Zone</code>.</li>
   <li><strong>Characters</strong>: Character Skills is the side with skills and powers, Character Front the side with the cards list. Link them, then add roles and a token from there. Each power gets its own row. In <strong>Proficient with</strong>, a plain name prints checked and <code>[ ]</code> prints an empty box. Art with a transparent background stands over the name band, like on the real cards.</li>
 </ul>
+<p>First edition sets can have <a data-topic="card-types">your own types</a> too, like traders or ships.</p>
 <p>Cards from a second edition set can be imported if first edition has their type. Their text isn't converted. Locations keep the deck counts of their medium size.</p>
 `,
   },
@@ -322,7 +339,7 @@ Dexterity d6 +1 +2</code></pre>
 <table>
   <tr><td>Set name</td><td>Printed in the set circle on every card.</td></tr>
   <tr><td>Set icon</td><td>A square image that replaces the name. Scale, move and rotate it to fit the circle.</td></tr>
-  <tr><td>Card template</td><td>How the cards look. <strong>PACG 2e</strong> uses the Pathfinder Infinite frames. <strong>Open 2e</strong> has the same layout drawn with simple shapes. First edition sets have <strong>Open 1e</strong>, see <a data-topic="card-first-edition">First edition sets</a>.</td></tr>
+  <tr><td>Card template</td><td>How the cards look. <strong>PACG 2e</strong> uses the Pathfinder Infinite frames. <strong>Open 2e</strong> has the same layout with simple shapes and textured backgrounds, and can draw <a data-topic="card-types">your own types</a>. First edition sets have <strong>Open 1e</strong>, see <a data-topic="card-first-edition">First edition sets</a>.</td></tr>
   <tr><td>Journal</td><td>The journal that <code>[[entry]]</code> and <code>{{Keyword}}</code> in card text come from.</td></tr>
   <tr><td>Line at the bottom</td><td>The small line at the bottom of every card. Empty prints "This fan creation uses the Paizo Community Use Policy: paizo.com/licenses/communityuse". Tick <strong>no line at the bottom</strong> to print none; a card's own line still prints.</td></tr>
   <tr><td>show card numbers</td><td>Prints number / total, from the order in the list.</td></tr>
@@ -352,7 +369,7 @@ Dexterity d6 +1 +2</code></pre>
 </ul>
 <p>To print or export a language, pick it under <strong>Print in</strong>. See <a data-topic="card-export">Printing and export</a>.</p>
 <p>A set file and a backup hold every language. Copying cards from another set brings their translations along. A CSV holds only the English cards.</p>
-<p>Attribute names and the rows of a character's deck stay English on the cards, and so do first edition frames. Storybooks and journals have no languages.</p>
+<p>On second edition cards, attribute names and the rows of a character's deck stay English. Storybooks and journals have no languages.</p>
 `,
   },
   {

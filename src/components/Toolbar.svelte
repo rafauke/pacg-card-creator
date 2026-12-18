@@ -2,7 +2,7 @@
   import { addFirstEditionDemo, addLanguage, addLibraryImages, app, releaseImages, storeImages, shrinkSetImages, createSet, createSetFrom, currentTranslation, deleteCurrentSet, editionOfSet, pickLanguage, removeLanguage, renameLanguage, renameSet, replaceCards, setEdition, restoreDemoSet, setStatus, switchSet } from '../state.svelte'
   import { parseCsv, cardsToCsv } from '../io/csv'
   import { emptyProject, parseProjectJson } from '../io/project'
-  import type { Edition } from '../cardTypes'
+  import { mergeCustomTypes, type Edition } from '../cardTypes'
   import { cardsForEdition } from '../edition'
   import { templateFor, templateIdIn } from '../templates'
   import { DEFAULT_SETTINGS } from '../types'
@@ -19,6 +19,8 @@
   import MenuButton from './MenuButton.svelte'
   import BackupMenu from './BackupMenu.svelte'
   import TraitsDialog from './TraitsDialog.svelte'
+  import CustomTypesDialog from './CustomTypesDialog.svelte'
+  import NewSetDialog from './NewSetDialog.svelte'
   import OverviewDialog from './OverviewDialog.svelte'
   import TranslationDialog from './TranslationDialog.svelte'
   import TranslationCheckDialog from './TranslationCheckDialog.svelte'
@@ -39,6 +41,8 @@
   let about: AboutDialog
   let changes: WhatsNewDialog
   let traitsDialog: TraitsDialog
+  let typesDialog: CustomTypesDialog
+  let newSetDialog: NewSetDialog
   let overviewDialog: OverviewDialog
   let translationDialog: TranslationDialog
   let checkDialog: TranslationCheckDialog
@@ -64,7 +68,7 @@
         } else {
           const { cards: parsed, settings, images, traits, translations } = parseProjectJson(text)
           const cards = cardsForEdition(parsed, edition, settings && templateFor(settings.template).edition)
-          if (settings) app.project.settings = settings
+          if (settings) app.project.settings = { ...settings, customTypes: append ? mergeCustomTypes(app.project.settings.customTypes, settings.customTypes) : settings.customTypes }
           const prepared = await prepareImages(images, app.project.settings.maxImagePx)
           const stored = await storeImages(prepared.images)
           app.project.images = { ...app.project.images, ...stored }
@@ -105,11 +109,6 @@
     } catch (e) {
       setStatus(`Could not save the set file: ${(e as Error).message}`)
     }
-  }
-
-  async function newSet(edition: Edition) {
-    const name = await askText({ title: edition === '1e' ? 'New first edition set' : 'New set', label: 'Name', value: 'New set', confirmLabel: 'Create' })
-    if (name) await createSet(name, edition)
   }
 
   async function newLanguage() {
@@ -227,8 +226,7 @@
         onpick={switchSet}
         groups={[
           [
-            { label: 'New set', run: () => newSet('2e') },
-            { label: 'New first edition set', run: () => newSet('1e') },
+            { label: 'New set...', run: () => newSetDialog.open() },
           ],
           [
             { label: 'Add generic demo', run: restoreDemoSet },
@@ -260,6 +258,7 @@
       {/if}
       <button onclick={() => overviewDialog.open()}>Overview</button>
       <button onclick={() => traitsDialog.open()}>Traits</button>
+      {#if templateFor(app.project.settings.template).ownTypes || app.project.settings.customTypes?.length}<button title="Your own card types for this set" onclick={() => typesDialog.open()}>Types</button>{/if}
       <MenuButton
         label="Import"
         groups={[
@@ -304,6 +303,8 @@
   <AboutDialog bind:this={about} onWhatsNew={() => changes.open()} />
   <WhatsNewDialog bind:this={changes} />
   <TraitsDialog bind:this={traitsDialog} />
+  <CustomTypesDialog bind:this={typesDialog} />
+  <NewSetDialog bind:this={newSetDialog} />
   <OverviewDialog bind:this={overviewDialog} />
   <TranslationDialog bind:this={translationDialog} />
   <TranslationCheckDialog bind:this={checkDialog} />

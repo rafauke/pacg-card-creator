@@ -120,6 +120,14 @@ const CONVERTED: Record<string, (set: OpenedSet) => void> = {
     expect(texts[cards[0].id].name).toEqual({ text: 'Kupferlampe', english: 'Copper Lamp' })
     expect(cards.slice(2).map((c) => texts[c.id].name.text)).toEqual(['Orsina', 'Orsina'])
   },
+  '09-custom-types.zip': ({ cards, settings }) => {
+    expect(settings.customTypes).toEqual([
+      { id: 'custom-brass-ship', label: 'Brass Ship', color: '#2f6f8f', layout: 'bane' },
+      { id: 'custom-harbor', label: 'Harbor', color: '#7a5a3a', layout: 'tracker' },
+    ])
+    expect(cards.map((c) => c.type)).toEqual(['custom-brass-ship', 'custom-harbor'])
+    expect(cards[1].list).toBe('Copper Cog\n[x] Tin Barge')
+  },
 }
 
 describe('set files from older versions', () => {

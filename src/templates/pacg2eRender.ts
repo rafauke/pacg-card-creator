@@ -82,6 +82,7 @@ const POWERS_FIXED_TOP_MM = 3
 const POWERS_ABOVE_KEPT_BOTTOM_MM = 3
 const TRAITS_FIXED_TOP_MM = 1.4
 const TRAITS_FIXED_BOTTOM_MM = 3
+const TRAITS_MIN_SLICE_MM = 0.2
 const BOX_TEXT_SLACK_MM = 0.4
 const CHECKLESS_FLOOR_MM = 12
 const FLAVOR_PAD_MM = 1.2
@@ -710,9 +711,14 @@ export function renderPacg2eCard(ctx: CanvasRenderingContext2D, card: Card, sett
     const srcX: [number, number] = [tb[0], tb[2]]
     const dstX: [number, number] = [mapTraitsX(tb[0]), mapTraitsX(tb[2])]
     const traitsArt = flattened(layers.traits)
+    const srcMiddleTop = tb[1] + fixedTop
+    const srcMiddleCenter = (srcMiddleTop + srcFixedBottom) / 2
+    const srcMiddle: [number, number] = srcFixedBottom - srcMiddleTop > TRAITS_MIN_SLICE_MM
+      ? [srcMiddleTop, srcFixedBottom]
+      : [srcMiddleCenter - TRAITS_MIN_SLICE_MM / 2, srcMiddleCenter + TRAITS_MIN_SLICE_MM / 2]
     paint.traits = () => {
       blitLayer(traitsArt, srcX, [tb[1], tb[1] + fixedTop], dstX, [blockTop, blockTop + fixedTop])
-      blitLayer(traitsArt, srcX, [tb[1] + fixedTop, srcFixedBottom], dstX, [blockTop + fixedTop, fixedBottom])
+      blitLayer(traitsArt, srcX, srcMiddle, dstX, [blockTop + fixedTop, fixedBottom])
       blitLayer(traitsArt, srcX, [srcFixedBottom, tb[3]], dstX, [fixedBottom, placedBlockBottom])
       for (const { bar, color } of bars) fillRect(bar, color)
     }
@@ -1069,7 +1075,7 @@ export function renderPacg2eCard(ctx: CanvasRenderingContext2D, card: Card, sett
       label(printed(type), labelBox(row), { ...cell, baselineMm })
       card.deck[type].forEach((value, i) => {
         const [c0, c1] = t.columns[i]
-        label(value.trim(), [c0 + 0.2, 0, c1 - 0.2, 0], { capMm: t.capMm, color: INK, weight: String(TEXT_WEIGHT), align: 'center', baselineMm })
+        label(value.trim() || '0', [c0 + 0.2, 0, c1 - 0.2, 0], { capMm: t.capMm, color: INK, weight: String(TEXT_WEIGHT), align: 'center', baselineMm })
       })
     })
   }
