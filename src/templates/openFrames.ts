@@ -1,8 +1,8 @@
-import { getTypeDef, type CardTypeDef, type CustomLayout } from '../cardTypes'
+import { getTypeDef, type CardTypeDef } from '../cardTypes'
 import { ATTRIBUTES, CHARACTER_DECK_TYPES } from '../character'
 import { LABEL_FONT } from '../render/fonts'
 import { tintedTexture, type TextureName, type Tint } from './openTextures'
-import { PACG2E, type BoxLayer, type CharacterDeckDef, type DeckTableDef, type FrameCheck, type FrameDef, type FrameLayers, type Rect, type SkillsTableDef } from './pacg2e'
+import { CUSTOM_FRAME_BASES, PACG2E, customFrameDef, type BoxLayer, type CharacterDeckDef, type DeckTableDef, type FrameCheck, type FrameDef, type FrameLayers, type Rect, type SkillsTableDef } from './pacg2e'
 
 const PX_PER_MM = 24
 const WIDTH_MM = 63
@@ -443,20 +443,20 @@ export function openFrameImages(id: string, def: FrameDef): Promise<OpenFrameIma
   return images
 }
 
-const CUSTOM_BASES: Record<Exclude<CustomLayout, 'tracker'>, string> = { boon: 'item-2', bane: 'monster-2', support: 'cohort' }
 const customFrames = new Map<string, OpenFrame>()
 
 export function customTint(color: string): Tint {
   return [mixHex(mixHex(color, 160, 0.55), 255, 0.25), mixHex(color, 128, 0.45)]
 }
 
-export function customFrameImages(type: CardTypeDef, def: FrameDef = PACG2E.frames[CUSTOM_BASES[type.custom as keyof typeof CUSTOM_BASES]]): { def: FrameDef; images: Promise<OpenFrameImages> } | null {
-  if (!type.custom || type.custom === 'tracker') return null
-  const base = CUSTOM_BASES[type.custom]
+export function customFrameImages(type: CardTypeDef): { def: FrameDef; images: Promise<OpenFrameImages> } | null {
+  const def = customFrameDef(type)
+  if (!def || !type.custom || type.custom === 'tracker') return null
+  const base = CUSTOM_FRAME_BASES[type.custom]
   const key = `${type.id}|${type.color}|${type.custom}`
   const open = customFrames.get(key) ?? { ...FRAMES[base], type: type.id, tint: customTint(type.color) }
   customFrames.set(key, open)
   const images = drawn.get(open) ?? drawOpenFrame(open, def)
   drawn.set(open, images)
-  return { def: { ...def, typeLabel: type.label }, images }
+  return { def, images }
 }

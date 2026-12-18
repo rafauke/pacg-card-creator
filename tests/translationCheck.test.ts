@@ -1,7 +1,8 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it } from 'vitest'
 import { blankCard } from '../src/cards'
-import { FIRST_EDITION_FRAME_WORDS } from '../src/firstEditionWords'
-import { FRAME_WORDS } from '../src/frameWords'
+import { customTypeId, useCustomTypes } from '../src/cardTypes'
+import { FIRST_EDITION_FRAME_WORDS, firstEditionFrameGroups } from '../src/firstEditionWords'
+import { FRAME_WORDS, frameGroups } from '../src/frameWords'
 import { checkSummary, checkTranslation, setWords } from '../src/translationCheck'
 import { cardSlots, emptyTranslation, setText } from '../src/translation'
 
@@ -79,5 +80,29 @@ describe('translation check', () => {
     const types = ['weapon', 'loot', 'henchman-1e', 'villain-1e', 'location', 'location-back', 'scenario', 'scenario-back', 'adventure', 'adventure-back', 'adventure-path', 'adventure-path-back', 'character-front', 'character-skills', 'character-role', 'token', 'token-back']
     const list = types.map((type) => blankCard({ name: 'X', type, check: 'Combat 9\nOr: None', powers: 'Text', handSize: '4', proficiencies: 'Light Armors', favoredCard: 'Weapon' }))
     expect(setWords(list, '1e').frame.filter((w) => !all.has(w.toLowerCase()))).toEqual([])
+  })
+
+  describe('custom types', () => {
+    afterEach(() => useCustomTypes(() => []))
+    const trader = () => blankCard({ id: 'trader', name: 'Mira', type: customTypeId('Trader'), powers: 'Buy a card.' })
+    const ship = () => blankCard({ id: 'ship', name: 'Cog', type: customTypeId('Ship'), check: 'Craft 7', powers: 'Sail.' })
+    const typesFor = () => useCustomTypes(() => [
+      { id: customTypeId('Trader'), label: 'Trader', color: '#7a4fa0', layout: 'support' },
+      { id: customTypeId('Ship'), label: 'Ship', color: '#2f6f8f', layout: 'bane' },
+    ])
+
+    it('asks for their names and frame words in first edition', () => {
+      typesFor()
+      expect(check([trader()], emptyTranslation(), '1e').words.frame).toEqual(['Trader', 'Powers'])
+      expect(check([ship()], emptyTranslation(), '1e').words.frame).toEqual(['Ship', 'Check to Defeat', 'Powers'])
+      expect(firstEditionFrameGroups([trader(), ship()]).find((g) => g.group === 'Card types')?.words.slice(-2)).toEqual(['Ship', 'Trader'])
+    })
+
+    it('asks for their names and frame words in second edition', () => {
+      typesFor()
+      expect(check([trader()], emptyTranslation(), '2e').words.frame).toEqual(['Trader', 'Powers'])
+      expect(check([ship()], emptyTranslation(), '2e').words.frame).toEqual(['Ship', 'Check to Defeat', 'Powers'])
+      expect(frameGroups([trader(), ship()]).find((g) => g.group === 'Card types')?.words.slice(-2)).toEqual(['Ship', 'Trader'])
+    })
   })
 })

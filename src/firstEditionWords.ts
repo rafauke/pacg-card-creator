@@ -52,7 +52,7 @@ function storyWords(card: Card, id: string): string[] {
 function wordsOn(card: Card): string[] {
   const { id, label, custom } = getTypeDef(card.type)
   const kind = cardKind(card.type, card.subtype)
-  if (BOON_OR_BANE.includes(id) || custom === 'boon' || custom === 'bane') return [label, ...(kind ? ['Type', kind] : []), ...checkWords(card), ...powersWords(card)]
+  if (BOON_OR_BANE.includes(id) || (custom && custom !== 'tracker')) return [label, ...(kind ? ['Type', kind] : []), ...checkWords(card), ...powersWords(card)]
   switch (id) {
     case 'location':
       return [label, ...locationSections(card.type, '1e').map((s) => s.heading), 'Deck list', ...DECK_TYPES.map(capitalized)]

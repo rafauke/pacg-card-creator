@@ -1,7 +1,7 @@
 <script lang="ts">
   import { app, currentTranslation, setEdition } from '../state.svelte'
   import { firstEditionFrameGroups } from '../firstEditionWords'
-  import { FRAME_WORDS, withFrameWord, wordKey as frameKey } from '../frameWords'
+  import { frameGroups as secondEditionFrameGroups, withFrameWord, wordKey as frameKey } from '../frameWords'
   import { setWord, translatedWord, wordKey } from '../translation'
   import { missingWords, setWords, wordCount, type SetWords } from '../translationCheck'
 
@@ -13,7 +13,7 @@
   const words = $derived(onlyMissing ?? (translation ? setWords(app.project.cards, setEdition()) : { traits: [], skills: [], frame: [] }))
   const frameGroups = $derived.by(() => {
     const listed = new Set(onlyMissing?.frame.map(frameKey))
-    const groups = setEdition() === '2e' ? FRAME_WORDS : firstEditionFrameGroups(app.project.cards)
+    const groups = setEdition() === '2e' ? secondEditionFrameGroups(app.project.cards) : firstEditionFrameGroups(app.project.cards)
     return groups.map(({ group, words }) => ({ group, words: words.filter((w) => !onlyMissing || listed.has(frameKey(w))) })).filter((g) => g.words.length)
   })
 

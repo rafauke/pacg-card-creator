@@ -3,3 +3,6 @@ dist
 *.log
 resources/
 .wrangler
+e2e/dist
+e2e/results
+e2e/report

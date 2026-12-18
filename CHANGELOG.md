@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+## [0.31.4] - 2026-12-18
+
+### Fixed
+- Custom card types can be translated: their name, check label and Powers show up under "Printed on the frame" and in Words, in first and second edition sets.
+
 ## [0.31.3] - 2026-12-18
 
 ### Fixed

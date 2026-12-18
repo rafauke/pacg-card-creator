@@ -1,6 +1,6 @@
 import spec from './pacg2e.json'
 import type { Card } from '../types'
-import { normalizeTypeId, storyBaneKind } from '../cardTypes'
+import { normalizeTypeId, storyBaneKind, type CardTypeDef, type CustomLayout } from '../cardTypes'
 import { parseChecks } from '../render/checks'
 import type { FrameImage } from '../render/images'
 
@@ -163,6 +163,13 @@ export interface TemplateSpec {
 }
 
 export const PACG2E = spec as unknown as TemplateSpec
+
+export const CUSTOM_FRAME_BASES: Record<Exclude<CustomLayout, 'tracker'>, string> = { boon: 'item-2', bane: 'monster-2', support: 'cohort' }
+
+export function customFrameDef(type: CardTypeDef): FrameDef | null {
+  if (!type.custom || type.custom === 'tracker') return null
+  return { ...PACG2E.frames[CUSTOM_FRAME_BASES[type.custom]], typeLabel: type.label }
+}
 
 export function frameIdFor(card: Card): string | null {
   const pair = PACG2E.types[normalizeTypeId(card.type)]

@@ -1,6 +1,6 @@
-import { defaultCheckLabel, storyBaneKind } from './cardTypes'
+import { defaultCheckLabel, getTypeDef, storyBaneKind } from './cardTypes'
 import { parseChecks } from './render/checks'
-import { PACG2E, frameIdFor } from './templates/pacg2e'
+import { PACG2E, customFrameDef, frameIdFor } from './templates/pacg2e'
 import type { Card } from './types'
 
 export type FrameWords = Record<string, string>
@@ -34,16 +34,23 @@ export function withFrameWord(words: FrameWords, word: string, value: string): F
   return value.trim() ? { ...rest, [wordKey(word)]: value } : rest
 }
 
-export function frameWordsOn(card: Card): string[] {
+function frameDefOn(card: Card) {
+  const type = getTypeDef(card.type)
+  if (type.custom) return { def: customFrameDef(type), custom: true }
   const id = frameIdFor(card)
-  const def = id ? PACG2E.frames[id] : null
+  return { def: id ? PACG2E.frames[id] : null, custom: false }
+}
+
+export function frameWordsOn(card: Card): string[] {
+  const { def, custom } = frameDefOn(card)
   if (!def) return []
-  const checks = def.checks?.length ? parseChecks(card.check) : []
+  const hasChecks = !!def.checks?.length && (!custom || !!card.check.trim())
+  const checks = hasChecks ? parseChecks(card.check) : []
   const isNone = (skills: string[]) => skills.length === 1 && wordKey(skills[0]) === 'none'
   const found = [
     def.typeLabel,
     ...(def.subtype ? ['Type', storyBaneKind(card.subtype)] : []),
-    ...(def.checks?.length && !card.checkLabel ? [defaultCheckLabel(card.type) || 'Check to Acquire'] : []),
+    ...(hasChecks && !card.checkLabel ? [defaultCheckLabel(card.type) || 'Check to Acquire'] : []),
     ...checks.slice(1).map((c) => c.connector || 'Then'),
     ...(checks.some((c) => isNone(c.skills)) ? ['None'] : []),
     ...(def.sections ? ['At This Location', 'To Close or To Guard', 'When Closed'] : []),
@@ -54,5 +61,13 @@ export function frameWordsOn(card: Card): string[] {
     ...(def.skills || def.role ? ['Hand size', 'Proficiencies'] : []),
     ...(def.characterDeck ? ['Deck list', 'Favored card', ...(card.cohort.trim() ? ['Cohort'] : [])] : []),
   ].map(wordKey)
-  return ALL_WORDS.filter((w) => found.includes(wordKey(w)))
+  const ownLabel = ALL_WORDS.some((w) => wordKey(w) === wordKey(def.typeLabel)) ? [] : [def.typeLabel]
+  return [...ownLabel, ...ALL_WORDS.filter((w) => found.includes(wordKey(w)))]
+}
+
+export function frameGroups(cards: Card[]): { group: string; words: readonly string[] }[] {
+  const known = new Set(ALL_WORDS.map(wordKey))
+  const extra = new Map<string, string>()
+  for (const word of cards.flatMap(frameWordsOn)) if (!known.has(wordKey(word))) extra.set(wordKey(word), word)
+  return FRAME_WORDS.map((g) => (g.group === 'Card types' ? { ...g, words: [...g.words, ...[...extra.values()].sort((a, b) => a.localeCompare(b))] } : g))
 }
