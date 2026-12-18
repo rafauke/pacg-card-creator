@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+## [0.33.0] - 2026-12-18
+
+### Changed
+- Open 2e boxes look closer to the PACG 2e template: traits, check, flavor, hour and table boxes cast a soft shadow, and traits, flavor and hour boxes shade toward their edges like the real cards.
+
+## [0.32.0] - 2026-12-18
+
+### Added
+- Help: "Card file format" lists every CSV column and JSON key with its format, the card types that use it and an example, how to add translations, plus all card types and JSON samples you can import.
+
 ## [0.31.4] - 2026-12-18
 
 ### Fixed

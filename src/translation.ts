@@ -59,7 +59,7 @@ export function parseTranslations(raw: unknown): Translations {
   )
 }
 
-const TEXT_FIELDS = [
+export const TEXT_FIELDS = [
   { key: 'name', label: 'Name', rows: 1, numbers: false },
   { key: 'roleName', label: 'Role name', rows: 1, numbers: false },
   { key: 'checkLabel', label: 'Check label', rows: 1, numbers: true },

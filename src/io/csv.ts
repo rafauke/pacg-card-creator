@@ -8,11 +8,9 @@ import { formatCharacterDeck } from '../character'
 import { formatWildcard } from '../wildcard'
 import { formatRoster } from '../roster'
 import { formatSpecialTraits } from '../specialTrait'
+import { CARD_FIELDS } from './cardFields'
 
-export const CSV_COLUMNS = [
-  'name', 'type', 'level', 'traits', 'special_traits', 'check_label', 'check', 'powers', 'flavor', 'hour', 'subtype', 'at_this_location', 'to_close', 'when_closed', 'villain', 'list', 'reward', 'deck_list', 'favored_card', 'character_deck', 'cohort', 'hand_size', 'proficiencies', 'skills', 'role_name', 'character', 'wildcard', 'roster',
-  'image', 'image_fit', 'art_on_paper', 'image_scale', 'image_x', 'image_y', 'image_rotation', 'set', 'set_icon', 'license_line', 'count', 'back',
-] as const
+export const CSV_COLUMNS = CARD_FIELDS.map((f) => f.column)
 
 export function parseCsv(text: string): { cards: Card[]; errors: string[] } {
   const res = Papa.parse<Record<string, string>>(text.replace(/^﻿/, ''), {
@@ -30,8 +28,8 @@ export function parseCsv(text: string): { cards: Card[]; errors: string[] } {
 }
 
 export function cardsToCsv(cards: Card[], withIds = false): string {
-  const columns = withIds ? ([...CSV_COLUMNS, 'id'] as const) : CSV_COLUMNS
-  const rows = cards.map((c) => ({
+  const columns = withIds ? [...CSV_COLUMNS, 'id'] : CSV_COLUMNS
+  const rows = cards.map((c): Record<string, unknown> => ({
     id: c.id,
     name: c.name,
     type: c.type,
@@ -74,5 +72,5 @@ export function cardsToCsv(cards: Card[], withIds = false): string {
     count: c.count,
     back: backRef(cards, c),
   }))
-  return Papa.unparse({ fields: [...columns], data: rows.map((r) => columns.map((k) => r[k])) })
+  return Papa.unparse({ fields: columns, data: rows.map((r) => columns.map((k) => r[k])) })
 }

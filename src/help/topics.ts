@@ -5,6 +5,8 @@ export interface HelpTopic {
   html: string
 }
 
+import { FILE_FORMAT_HTML } from './fileFormat'
+
 const html = String.raw
 
 export const HELP_TOPICS: HelpTopic[] = [
@@ -406,7 +408,14 @@ Dexterity d6 +1 +2</code></pre>
 </ol>
 <p><code>type</code> must be one of the <a data-topic="card-types">card types</a>, like <code>weapon</code> or <code>story-bane</code>. Unknown types are reported after import. <code>back</code> is the name of the card to print on the back; add the type if two cards share the name: <code>Watchtower|location</code>. Traits are split by <code>;</code>. <code>image</code> is a library file name or a link.</p>
 <p><strong>Save</strong> &gt; <strong>CSV</strong> writes the set back out, so you can round-trip through a spreadsheet. If the set has <a data-topic="card-languages">languages</a>, the file has an <code>id</code> column at the end; leave it as it is, so your translations find their cards again. CSV doesn't hold images; use <strong>Save</strong> &gt; <strong>Set file</strong> for a full backup.</p>
+<p>Every column and its format: <a data-topic="card-file-format">Card file format</a>.</p>
 `,
+  },
+  {
+    id: 'card-file-format',
+    group: 'Cards',
+    title: 'Card file format',
+    html: FILE_FORMAT_HTML,
   },
   {
     id: 'text',

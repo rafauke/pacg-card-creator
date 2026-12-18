@@ -13,6 +13,34 @@ const PARCHMENT = '#e2d6a8'
 const PAPER_TINT: Tint = ['#e1d4a2', '#dccd97']
 const ART_SHADOW = 'rgba(30, 15, 0, 0.6)'
 const ART_SHADOW_MM = 1.8
+const BOX_SHADOW = 'rgba(36, 31, 33, 0.6)'
+const BOX_SHADOW_BLUR_MM = 0.55
+const BOX_SHADOW_OFFSET_MM = 0.35
+const INNER_SHADE_BLUR_MM = 2.4
+const INNER_SHADE_INSET_MM = 2
+const OFF_CANVAS_MM = 200
+const HOUR_DARK = 0.45
+const HOUR_EDGE = 0.28
+const EDGE_LIGHTEN = 0.15
+const DARK_EDGE = 0.15
+const EDGE_TINTS: Record<string, string> = {
+  weapon: '#515355',
+  spell: '#842891',
+  armor: '#979fa5',
+  item: '#46a0b3',
+  ally: '#2a75a5',
+  blessing: '#00c0f3',
+  cohort: '#c9ca30',
+  supporter: '#dabb26',
+  monster: '#f5881f',
+  barrier: '#fad00b',
+  'story-bane': '#9d171b',
+  'henchman-proxy': '#9d171b',
+  'villain-proxy': '#351402',
+  'character-front': '#487d26',
+  'character-skills': '#477f2b',
+  'character-role': '#487d26',
+}
 const BORDER_MM = 1.5
 const BORDER_RADIUS_MM = 2.2
 const BAR_LINE_MM = 0.32
@@ -45,6 +73,8 @@ interface Palette {
   dark: string
   line: string
   pale: string
+  edge: string
+  darkEdge: string
 }
 
 interface OpenFrame {
@@ -99,11 +129,11 @@ const SWEEP: Draw = (ctx) => {
 
 const standardBoxes: OpenFrame['boxes'] = (def, colors) => [
   ['powers', powersBox(colors)],
-  ['traits', flatBox(TRAITS_BOX, colors.main)],
+  ['traits', shadedBox(TRAITS_BOX, colors.main, colors.edge)],
   ['checks', checkRows(def.checks!, colors)],
 ]
 
-const proxyBoxes: OpenFrame['boxes'] = (_, colors) => [['traits', flatBox(TRAITS_BOX, colors.main)]]
+const proxyBoxes: OpenFrame['boxes'] = (_, colors) => [['traits', shadedBox(TRAITS_BOX, colors.main, colors.edge)]]
 
 const roleFrame: OpenFrame = {
   type: 'character-role',
@@ -113,7 +143,7 @@ const roleFrame: OpenFrame = {
   title: ROLE_TITLE,
   boxes: (_, colors) => [
     ['powers', outlinedBox([ROLE_POWERS_BOX[0], -5, 68, ROLE_POWERS_BOX[3]], colors)],
-    ['flavor', flatBox(ROLE_BAR, colors.main)],
+    ['flavor', shadedBox(ROLE_BAR, colors.main, colors.edge)],
   ],
 }
 
@@ -127,7 +157,7 @@ const FRAMES: Record<string, OpenFrame> = {
     tint: BROWN,
     texture: 'deco',
     art: SIDE_OVAL,
-    boxes: (def, colors) => [...standardBoxes(def, colors), ['hour', flatBox(HOUR_BOX, colors.dark)]],
+    boxes: (def, colors) => [...standardBoxes(def, colors), ['hour', hourBox(colors.main)]],
   },
   'story-bane-2': { type: 'story-bane', tint: GREEN, texture: 'acanthus', art: SIDE_OVAL, decorate: TYPE_BAR, boxes: standardBoxes },
   'story-bane-barrier': { type: 'story-bane', tint: GREEN, texture: 'acanthus', art: SWEEP, decorate: TYPE_BAR, boxes: standardBoxes },
@@ -144,7 +174,7 @@ const FRAMES: Record<string, OpenFrame> = {
     art: SWEEP,
     boxes: (def, colors) => [
       ['powers', powersBox(colors)],
-      ['traits', flatBox([36.11, 78.62, 63, 82.81], colors.dark)],
+      ['traits', shadowedBox([36.11, 78.62, 63, 82.81], colors.dark)],
       ['table', deckSizeTable(def.deckTable!, colors)],
     ],
   },
@@ -155,8 +185,8 @@ const FRAMES: Record<string, OpenFrame> = {
     art: LARGE_OVAL,
     boxes: (_, colors) => [
       ['powers', powersBox(colors)],
-      ['traits', flatBox(TRAITS_BOX, colors.main)],
-      ['flavor', flatBox([36.55, 50.81, 63, 71.98], colors.main)],
+      ['traits', shadedBox(TRAITS_BOX, colors.main, colors.edge)],
+      ['flavor', shadedBox([36.55, 50.81, 63, 71.98], colors.main, colors.edge)],
     ],
   },
   supporter: {
@@ -166,8 +196,8 @@ const FRAMES: Record<string, OpenFrame> = {
     art: LARGE_OVAL,
     boxes: (_, colors) => [
       ['powers', powersBox(colors)],
-      ['flavor', flatBox([36.55, 62.11, 63, 74.81], colors.dark)],
-      ['traits', flatBox([36.55, 76.21, 63, 82.56], colors.main)],
+      ['flavor', shadedBox([36.55, 62.11, 63, 74.81], colors.dark, colors.darkEdge)],
+      ['traits', shadedBox([36.55, 76.21, 63, 82.56], colors.main, colors.edge)],
     ],
   },
   'henchman-proxy': { type: 'henchman-proxy', tint: GREEN, texture: 'acanthus', art: LARGE_OVAL, boxes: proxyBoxes },
@@ -179,7 +209,7 @@ const FRAMES: Record<string, OpenFrame> = {
     art: CHARACTER_OVAL,
     boxes: (def, colors) => [
       ['table', characterDeckTable(def.characterDeck!, colors)],
-      ['flavor', flatBox([11.98, 41.7, 63, 58.6], colors.main)],
+      ['flavor', shadedBox([11.98, 41.7, 63, 58.6], colors.main, colors.edge)],
     ],
   },
   'character-skills': {
@@ -188,7 +218,7 @@ const FRAMES: Record<string, OpenFrame> = {
     texture: 'deco',
     art: SKILLS_OVAL,
     boxes: (def, colors) => [
-      ['traits', flatBox([36.55, 76.59, 63, 82.56], colors.main)],
+      ['traits', shadedBox([36.55, 76.59, 63, 82.56], colors.main, colors.edge)],
       ['powers', powersBox(colors)],
       ['skills', skillsTable(def.skills!, colors)],
     ],
@@ -214,8 +244,17 @@ function mixHex(color: string, target: number, amount: number): string {
   return `#${mixedChannels(color, target, amount).map((c) => c.toString(16).padStart(2, '0')).join('')}`
 }
 
-function paletteOf(color: string, dark = DARK, ring = dark): Palette {
-  return { main: color, ring: mix(color, 0, ring), dark: mix(color, 0, dark), line: mix(color, 0, dark + 0.12), pale: mix(color, 255, 0.87) }
+function paletteOf(color: string, dark = DARK, ring = dark, edge = mix(color, 255, EDGE_LIGHTEN)): Palette {
+  const darkHex = mixHex(color, 0, dark)
+  return {
+    main: color,
+    ring: mix(color, 0, ring),
+    dark: darkHex,
+    line: mix(color, 0, dark + 0.12),
+    pale: mix(color, 255, 0.87),
+    edge,
+    darkEdge: mix(darkHex, 0, DARK_EDGE),
+  }
 }
 
 function paint(draw: Draw): HTMLCanvasElement {
@@ -233,14 +272,57 @@ function once(draw: Draw): () => HTMLCanvasElement {
   return () => (canvas ??= paint(draw))
 }
 
+function snapped(box: Rect): Rect {
+  return box.map((mm) => Math.round(mm * PX_PER_MM) / PX_PER_MM) as Rect
+}
+
 function fillBox(ctx: CanvasRenderingContext2D, box: Rect, color: string) {
-  const [x0, y0, x1, y1] = box.map((mm) => Math.round(mm * PX_PER_MM) / PX_PER_MM)
+  const [x0, y0, x1, y1] = snapped(box)
   ctx.fillStyle = color
   ctx.fillRect(x0, y0, x1 - x0, y1 - y0)
 }
 
-function flatBox(box: Rect, color: string): Draw {
-  return (ctx) => fillBox(ctx, box, color)
+function shadowedBox(box: Rect, color: string): Draw {
+  return (ctx) => {
+    ctx.save()
+    ctx.shadowColor = BOX_SHADOW
+    ctx.shadowBlur = BOX_SHADOW_BLUR_MM * PX_PER_MM
+    ctx.shadowOffsetX = BOX_SHADOW_OFFSET_MM * PX_PER_MM
+    ctx.shadowOffsetY = BOX_SHADOW_OFFSET_MM * PX_PER_MM
+    fillBox(ctx, box, color)
+    ctx.restore()
+  }
+}
+
+function innerShade(ctx: CanvasRenderingContext2D, box: Rect, edge: string) {
+  const [x0, y0, x1, y1] = snapped(box)
+  const margin = 10
+  const inset = INNER_SHADE_INSET_MM
+  ctx.save()
+  ctx.beginPath()
+  ctx.rect(x0, y0, x1 - x0, y1 - y0)
+  ctx.clip()
+  ctx.beginPath()
+  ctx.rect(x0 - margin - OFF_CANVAS_MM, y0 - margin, x1 - x0 + 2 * margin, y1 - y0 + 2 * margin)
+  ctx.rect(x0 + inset - OFF_CANVAS_MM, y0 + inset, x1 - x0 - 2 * inset, y1 - y0 - 2 * inset)
+  ctx.shadowColor = edge
+  ctx.shadowBlur = INNER_SHADE_BLUR_MM * PX_PER_MM
+  ctx.shadowOffsetX = OFF_CANVAS_MM * PX_PER_MM
+  ctx.fillStyle = edge
+  ctx.fill('evenodd')
+  ctx.restore()
+}
+
+function hourBox(main: string): Draw {
+  const color = mixHex(main, 0, HOUR_DARK)
+  return shadedBox(HOUR_BOX, color, mix(color, 0, HOUR_EDGE))
+}
+
+function shadedBox(box: Rect, color: string, edge: string): Draw {
+  return (ctx) => {
+    shadowedBox(box, color)(ctx)
+    innerShade(ctx, box, edge)
+  }
 }
 
 function outlinedBox([left, top, right, bottom]: Rect, colors: Palette): Draw {
@@ -264,6 +346,7 @@ function powersBox(colors: Palette): Draw {
 function checkRows(rows: FrameCheck[], colors: Palette): Draw {
   return (ctx) => {
     const right = rows[0].difficulty![2]
+    shadowedBox([0, CHECK_LABEL_TOP_MM, right, rows[rows.length - 1].skill[3]], INK)(ctx)
     fillBox(ctx, [0, CHECK_LABEL_TOP_MM, right, rows[0].skill[1]], colors.dark)
     fillBox(ctx, [0, rows[0].skill[1], right, rows[rows.length - 1].skill[3]], INK)
     for (const { skill } of rows) {
@@ -297,6 +380,7 @@ function deckSizeTable({ label, columns, header, rows, ink }: DeckTableDef, colo
 
 function characterDeckTable({ label, header, rows }: CharacterDeckDef, colors: Palette): Draw {
   return (ctx) => {
+    shadowedBox([label[0], header[0], WIDTH_MM, rows[rows.length - 1][1]], colors.main)(ctx)
     fillBox(ctx, [label[0], header[0], WIDTH_MM, header[1]], colors.main)
     rows.forEach(([top, bottom], i) => {
       fillBox(ctx, [label[0], top, WIDTH_MM, bottom], WHITE)
@@ -309,7 +393,7 @@ function characterDeckTable({ label, header, rows }: CharacterDeckDef, colors: P
 function skillsTable({ header, rows }: SkillsTableDef, colors: Palette): Draw {
   const right = 37.6
   return (ctx) => {
-    fillBox(ctx, [0, header[0], right, rows[rows.length - 1][1] + TABLE_LINE_MM], colors.main)
+    shadowedBox([0, header[0], right, rows[rows.length - 1][1] + TABLE_LINE_MM], colors.main)(ctx)
     rows.forEach(([top, bottom], i) => {
       fillBox(ctx, [0, top, right, bottom], WHITE)
       if (ATTRIBUTES[i]) rowLabel(ctx, ATTRIBUTES[i], SKILL_LABEL, top)
@@ -418,7 +502,7 @@ function paintEdges(ctx: CanvasRenderingContext2D, corner: FrameDef['corner'], c
 }
 
 async function drawOpenFrame(open: OpenFrame, def: FrameDef): Promise<OpenFrameImages> {
-  const colors = paletteOf(getTypeDef(open.type).color, open.dark, open.ring)
+  const colors = paletteOf(getTypeDef(open.type).color, open.dark, open.ring, EDGE_TINTS[open.type])
   const landscape = def.landscape ?? false
   const [texture, paper] = await Promise.all([tintedTexture(open.texture, open.tint, landscape), open.art ? tintedTexture('paper', PAPER_TINT) : null])
   const boxes = open.boxes(def, colors)
