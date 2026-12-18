@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+## [0.31.3] - 2026-12-18
+
+### Fixed
+- Check translations counts the missing frame words of first edition sets.
+
 ## [0.31.2] - 2026-12-18
 
 ### Fixed

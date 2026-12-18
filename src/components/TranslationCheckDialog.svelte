@@ -21,7 +21,7 @@
 
   const words = $derived(shown ? setWords(app.project.cards, setEdition()) : null)
   const languages = $derived(words ? Object.entries(app.project.translations).map(([name, t]) => ({ name, check: checkTranslation(app.project.cards, words, t) })) : [])
-  const wordRows = $derived(setEdition() === '2e' ? WORD_ROWS : WORD_ROWS.filter((r) => r.key !== 'frame'))
+  const wordRows = $derived(setEdition() === '2e' ? WORD_ROWS : WORD_ROWS.map((r) => (r.key === 'frame' ? { ...r, label: 'Printed on the frame' } : r)))
 
   export function open() {
     shown = true
