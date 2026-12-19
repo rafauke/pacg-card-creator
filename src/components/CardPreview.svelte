@@ -8,6 +8,7 @@
   import { templateFor } from '../templates'
   import { cardJournal, journal } from '../storybook/state.svelte'
   import { missingCardKeywords, missingCardRefs, resolveCardRefs } from '../journalRefs'
+  import { artPoint, type ArtWindow } from '../render/images'
 
   let { card }: { card: Card } = $props()
 
@@ -15,6 +16,10 @@
   let showBleed = $state(false)
   let overflow = $state(false)
   let missing = $state<RenderResult['missing']>(null)
+  let art: { window: ArtWindow; landscape: boolean; height: number } | null = null
+  let drag: { pointer: number; x: number; y: number; imageX: number; imageY: number } | null = null
+  let overArt = $state(false)
+  let dragging = $state(false)
   const frameWidth = 488
   const settingsView = $derived(app.project.settings)
   const landscapeView = $derived(isLandscape(card.type, templateFor(settingsView.template).edition))
@@ -63,11 +68,70 @@
       }
       overflow = res.overflow
       missing = res.missing
+      art = res.artWindow && { window: res.artWindow, landscape, height: off.height }
     })
     return () => {
       cancelled = true
       cancelAnimationFrame(frame)
     }
+  })
+
+  function toCardPixels(e: { clientX: number; clientY: number }) {
+    const box = canvas.getBoundingClientRect()
+    const x = ((e.clientX - box.left) * canvas.width) / box.width
+    const y = ((e.clientY - box.top) * canvas.height) / box.height
+    const p = art!.landscape ? { x: y, y: art!.height - x } : { x, y }
+    return artPoint(art!.window, p.x, p.y)
+  }
+
+  function onArt(e: { clientX: number; clientY: number }) {
+    return !!art && !!card.image && toCardPixels(e).inside
+  }
+
+  const tenth = (v: number) => Math.round(v * 10) / 10
+
+  function startDrag(e: PointerEvent) {
+    if (e.pointerType === 'touch' || e.button > 2 || !onArt(e)) return
+    e.preventDefault()
+    const p = toCardPixels(e)
+    drag = { pointer: e.pointerId, x: p.x, y: p.y, imageX: card.imageX || 0, imageY: card.imageY || 0 }
+    dragging = true
+    canvas.setPointerCapture(e.pointerId)
+  }
+
+  function moveDrag(e: PointerEvent) {
+    if (!drag || e.pointerId !== drag.pointer) {
+      overArt = e.pointerType !== 'touch' && onArt(e)
+      return
+    }
+    if (!art) return
+    const p = toCardPixels(e)
+    card.imageX = tenth(drag.imageX + ((p.x - drag.x) / art.window.w) * 100)
+    card.imageY = tenth(drag.imageY + ((p.y - drag.y) / art.window.h) * 100)
+  }
+
+  function endDrag(e: PointerEvent) {
+    if (!drag || e.pointerId !== drag.pointer) return
+    drag = null
+    dragging = false
+    if (canvas.hasPointerCapture(e.pointerId)) canvas.releasePointerCapture(e.pointerId)
+  }
+
+  function blockMenu(e: MouseEvent) {
+    if (dragging || onArt(e)) e.preventDefault()
+  }
+
+  function zoom(e: WheelEvent) {
+    if (!e.ctrlKey || !onArt(e)) return
+    e.preventDefault()
+    const steps = e.deltaMode === WheelEvent.DOM_DELTA_PIXEL ? e.deltaY / 100 : e.deltaY / 3
+    const scale = card.imageScale > 0 ? card.imageScale : 100
+    card.imageScale = Math.min(1000, Math.max(1, Math.round(scale * Math.pow(1.1, -steps))))
+  }
+
+  $effect(() => {
+    canvas.addEventListener('wheel', zoom, { passive: false })
+    return () => canvas.removeEventListener('wheel', zoom)
   })
 </script>
 
@@ -78,7 +142,20 @@
     <span class="dims">{settingsView.cardWidthMm} x {settingsView.cardHeightMm} mm{showBleed ? ` + ${settingsView.bleedMm} mm bleed` : ''}</span>
   </div>
   <div class="frame" style:width="{frameWidth}px" style:height="{frameHeight}px">
-    <canvas bind:this={canvas} style:border-radius={showBleed ? null : `${3 * cssPxPerMm}px`}></canvas>
+    <canvas
+      bind:this={canvas}
+      class:grab={overArt}
+      class:dragging
+      title={overArt ? 'Drag to move the art, Ctrl + wheel to scale it' : null}
+      style:border-radius={showBleed ? null : `${3 * cssPxPerMm}px`}
+      onpointerdown={startDrag}
+      onpointermove={moveDrag}
+      onpointerup={endDrag}
+      onpointercancel={endDrag}
+      onpointerleave={() => (overArt = false)}
+      oncontextmenu={blockMenu}
+      onauxclick={(e) => { if (e.button === 1) e.preventDefault() }}
+    ></canvas>
   </div>
   {#if missing === 'type'}
     <div class="warn">No frame for this card type. Pick a type from the list.</div>
@@ -101,6 +178,8 @@
 <style>
   .frame { display: flex; align-items: center; justify-content: center; }
   canvas { display: block; box-shadow: var(--shadow); }
+  canvas.grab { cursor: grab; }
+  canvas.dragging { cursor: grabbing; }
   .opts { display: flex; justify-content: space-between; margin-bottom: 8px; }
   .dims { color: var(--muted); font-size: 12px; }
 </style>

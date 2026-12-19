@@ -30,7 +30,7 @@ const WEAPON_CALLOUTS: Callout[] = [
   { side: 'left', at: [EDGE_REACH_MM, titleMiddle], part: 'Name', fields: 'The <strong>Name</strong> field.' },
   { side: 'right', at: [PACG2E.widthMm - EDGE_REACH_MM, titleMiddle], part: 'Type and level', fields: '<strong>Type</strong> picks the frame and color, <strong>Level</strong> is the number after it.' },
   { side: 'left', at: [EDGE_REACH_MM, (PACG2E.standard.checkBox[1] + firstCheck[1]) / 2], part: 'Check', fields: '<strong>Check label</strong> and <strong>Check</strong>. A second line adds another check.' },
-  { side: 'right', at: [(art[0] + art[2]) / 2, (art[1] + art[3]) / 2], part: 'Art', fields: '<strong>Art</strong>, placed with Scale, Move and Rotate.' },
+  { side: 'right', at: [(art[0] + art[2]) / 2, (art[1] + art[3]) / 2], part: 'Art', fields: '<strong>Art</strong>, placed with Scale, Move, Rotate and Mirror, or by dragging it on the preview.' },
   { side: 'left', at: [powersBox[0] + 0.6, (powers[1] + powers[3]) / 2], part: 'Powers', fields: '<strong>Powers</strong>, with <strong>Flavor text</strong> under them. The box grows with the text.' },
   { side: 'right', at: [traits[2] - 2, (traits[1] + traits[3]) / 2], part: 'Traits', fields: '<strong>Traits</strong>. <strong>Special traits</strong> sit above them as colored bars.' },
   { side: 'right', at: [cornerX + cornerRadius * 0.8, cornerY - cornerRadius * 0.6], part: 'Set mark', fields: 'The set\'s name or icon, from <strong>Set settings</strong> or <strong>Set</strong> and <strong>Set icon</strong> on this card.' },

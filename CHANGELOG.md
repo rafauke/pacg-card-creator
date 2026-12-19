@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+## [0.38.0] - 2026-12-19
+
+### Added
+- Move art by dragging it on the preview with any mouse button, and scale it with Ctrl + mouse wheel.
+
 ## [0.37.0] - 2026-12-18
 
 ### Added

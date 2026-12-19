@@ -1,6 +1,6 @@
 import type { Card, Settings } from '../types'
 import { LABEL_FONT, fontsReady } from './fonts'
-import { loadImage, resolveImageSrc } from './images'
+import { artWindowOf, forgetArtWindow, loadImage, resolveImageSrc, type ArtWindow } from './images'
 import { templateFor } from '../templates'
 import type { MissingPart } from '../templates/template'
 import { setMark } from '../cards'
@@ -10,6 +10,7 @@ export interface RenderResult {
   canvas: HTMLCanvasElement
   overflow: boolean
   missing: MissingPart | null
+  artWindow: ArtWindow | null
 }
 
 function canvasSizePx(settings: Settings, pxPerMm: number, bleedMm: number) {
@@ -35,10 +36,11 @@ export async function renderToCanvas(
   if (canvas.width !== size.width) canvas.width = size.width
   if (canvas.height !== size.height) canvas.height = size.height
   const ctx = canvas.getContext('2d')!
+  forgetArtWindow(canvas)
 
   const { overflow, missing } = await templateFor(settings.template).draw({ ctx, card, settings, pxPerMm, bleedMm, art, setIcon })
   if (missing) drawPlaceholder(ctx, card.name, missing, !!getTypeDef(card.type).custom)
-  return { canvas, overflow, missing }
+  return { canvas, overflow, missing, artWindow: missing ? null : artWindowOf(canvas) }
 }
 
 function drawPlaceholder(ctx: CanvasRenderingContext2D, name: string, missing: MissingPart, custom: boolean) {

@@ -91,7 +91,35 @@ export function placeArt(card: Card, img: HTMLImageElement, x: number, y: number
   return { x: x + (w - dw) / 2 + (w * card.imageX) / 100, y: y + (h - dh) / 2 + (h * card.imageY) / 100, w: dw, h: dh }
 }
 
+export interface ArtWindow {
+  x: number
+  y: number
+  w: number
+  h: number
+  toLocal: DOMMatrix
+}
+
+const artWindows = new WeakMap<HTMLCanvasElement, ArtWindow>()
+
+export function artWindowOf(canvas: HTMLCanvasElement): ArtWindow | null {
+  return artWindows.get(canvas) ?? null
+}
+
+export function forgetArtWindow(canvas: HTMLCanvasElement) {
+  artWindows.delete(canvas)
+}
+
+export function artPoint(window: ArtWindow, x: number, y: number) {
+  const p = window.toLocal.transformPoint(new DOMPoint(x, y))
+  return { x: p.x, y: p.y, inside: p.x >= window.x && p.x <= window.x + window.w && p.y >= window.y && p.y <= window.y + window.h }
+}
+
+function rememberArtWindow(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number) {
+  artWindows.set(ctx.canvas as HTMLCanvasElement, { x, y, w, h, toLocal: ctx.getTransform().inverse() })
+}
+
 export function drawArt(ctx: CanvasRenderingContext2D, card: Card, img: HTMLImageElement, x: number, y: number, w: number, h: number) {
+  rememberArtWindow(ctx, x, y, w, h)
   const p = placeArt(card, img, x, y, w, h)
   const degrees = card.imageRotation || 0
   if (!degrees && !card.imageMirror) {
