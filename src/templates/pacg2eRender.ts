@@ -41,6 +41,9 @@ const NUMBER_WEIGHT = '700'
 const TEXT_WEIGHT = 300
 const STRONG_WEIGHT = 500
 const TITLE_CAP_MM = 3.05
+const OUTLINE = '#000000'
+const TITLE_OUTLINE = 0.045
+const LEVEL_OUTLINE = 0.11
 const TITLE_BASELINE_MM = 5.5
 const TITLE_RIGHT_MM = 60.2
 const LABEL_CAP_MM = 1.75
@@ -70,9 +73,13 @@ const POWERS_RIGHT_INSET_MM = 2.43
 const TRAITS_TEXT_INSET_MM = 1.37
 const TRAITS_TEXT_RIGHT_MM = 60.5
 const POWERS_BOTTOM_MM = 84.06
-const TRAIT_CAP_MM = 1.6
-const TRAIT_PITCH_MM = 2.6
-const TRAIT_BOX_PAD_MM = 1.2
+const TRAIT_CAP_MM = 1.7
+const TRAIT_STRETCH = 1.05
+const TRAIT_PITCH_MM = 2.8
+const TRAIT_PAD_TOP_MM = 1.0
+const TRAIT_PAD_BOTTOM_MM = 0.9
+const TRAITS_MIN_BOX_MM = 4.1
+const TRAITS_BOTTOM_DROP_MM = 0.45
 const SPECIAL_TRAIT_HEIGHT_MM = 3.05
 const SPECIAL_TRAIT_GAP_MM = 1.05
 const LOCATION_TABLE_MIN_TOP_MM = 14
@@ -681,10 +688,10 @@ export function renderPacg2eCard(ctx: CanvasRenderingContext2D, card: Card, sett
     const ownBoxBottom = opaqueSpan(layers.traits, false, TRAITS_PROBE_X_MM)[1]
     const mapTraitsX = def.standard ? edgeMap(ownTraitsX, [std.traitsBox[0], std.traitsBox[2]]) : (v: number) => v
     const boxLeft = def.standard ? std.traitsBox[0] : ownTraitsX[0]
-    const boxBottom = def.standard ? std.traitsBox[3] : ownBoxBottom
+    const boxBottom = def.standard ? std.traitsBox[3] + TRAITS_BOTTOM_DROP_MM : ownBoxBottom
     const placedBlockBottom = boxBottom + tb[3] - ownBoxBottom
     const span = (card.traits.length - 1) * TRAIT_PITCH_MM + TRAIT_CAP_MM
-    const maxBaseline = boxBottom - TRAIT_BOX_PAD_MM
+    const maxBaseline = boxBottom - TRAIT_PAD_BOTTOM_MM
     const boxOffsetT = defaultBoxTop - tb[1]
     const fixedTop = boxOffsetT + TRAITS_FIXED_TOP_MM
     const srcFixedBottom = tb[3] - TRAITS_FIXED_BOTTOM_MM
@@ -695,9 +702,11 @@ export function renderPacg2eCard(ctx: CanvasRenderingContext2D, card: Card, sett
     const highest = (table
       ? LOCATION_TABLE_MIN_TOP_MM + placedDefaultBoxTop - table[1]
       : minBoxTop) + specialTraitReserve
-    const boxTop = Math.min(lowest, Math.max(highest, maxBaseline - span - TRAIT_BOX_PAD_MM))
-    const capTop = boxTop + TRAIT_BOX_PAD_MM
-    const scale = Math.min(1, (maxBaseline - capTop) / span)
+    const boxHeight = Math.max(TRAITS_MIN_BOX_MM, span + TRAIT_PAD_TOP_MM + TRAIT_PAD_BOTTOM_MM)
+    const boxTop = Math.min(lowest, Math.max(highest, boxBottom - boxHeight))
+    const room = maxBaseline - boxTop - TRAIT_PAD_TOP_MM
+    const scale = Math.min(1, room / span)
+    const capTop = boxTop + TRAIT_PAD_TOP_MM + Math.max(0, (room - span * scale) / 2)
     if (scale < 0.6) overflow = true
     traitsLayout = { capTop, scale, left: boxLeft + TRAITS_TEXT_INSET_MM }
     const boxRight = def.standard ? std.traitsBox[2] : ownTraitsX[1]
@@ -804,7 +813,8 @@ export function renderPacg2eCard(ctx: CanvasRenderingContext2D, card: Card, sett
       color?: string
       align?: CanvasTextAlign
       baselineMm?: number
-      shadow?: boolean
+      outline?: number
+      heavyTail?: string
       stretch?: number
       skew?: number
     },
@@ -835,24 +845,28 @@ export function renderPacg2eCard(ctx: CanvasRenderingContext2D, card: Card, sett
     const startX = align === 'center' ? x - w / 2 : align === 'right' ? x - w : x
     ctx.textBaseline = 'alphabetic'
     ctx.save()
-    if (opts.shadow) {
-      ctx.shadowColor = 'rgba(0,0,0,0.85)'
-      ctx.shadowBlur = H(0.25)
-      ctx.shadowOffsetX = H(0.12)
-      ctx.shadowOffsetY = H(0.12)
-    }
     ctx.fillStyle = opts.color ?? WHITE
+    ctx.strokeStyle = OUTLINE
+    ctx.lineJoin = 'round'
     ctx.textAlign = 'left'
     let cx = startX
-    parts.forEach((part, i) => {
-      if (part) {
-        ctx.save()
-        ctx.translate(cx, baseline)
-        ctx.transform(stretch, 0, -(opts.skew ?? 0), 1, 0, 0)
-        ctx.fillText(part, 0, 0)
-        ctx.restore()
-        cx += ctx.measureText(part).width * stretch
+    const outlinedText = (piece: string, outline: number | undefined) => {
+      ctx.save()
+      ctx.translate(cx, baseline)
+      ctx.transform(stretch, 0, -(opts.skew ?? 0), 1, 0, 0)
+      if (outline) {
+        ctx.lineWidth = capPx * outline * 2
+        ctx.strokeText(piece, 0, 0)
       }
+      ctx.fillText(piece, 0, 0)
+      ctx.restore()
+      cx += ctx.measureText(piece).width * stretch
+    }
+    parts.forEach((part, i) => {
+      const tail = i === parts.length - 1 && opts.heavyTail && part.endsWith(opts.heavyTail) ? opts.heavyTail : ''
+      const head = tail ? part.slice(0, -tail.length) : part
+      if (head) outlinedText(head, opts.outline)
+      if (tail) outlinedText(tail, LEVEL_OUTLINE)
       if (i === parts.length - 1) return
       drawLevelSymbol(ctx, cx + px * SYMBOL_GAP, baseline, textSymbolShape(px))
       cx += symbolWidth(px)
@@ -932,15 +946,15 @@ export function renderPacg2eCard(ctx: CanvasRenderingContext2D, card: Card, sett
   const typeText = def.typeLabel ? [printed(def.typeLabel), level].filter(Boolean).join(' ') : ''
   if (def.roster) {
     const [left, , right] = def.name
-    label(card.name.toUpperCase(), [left, 0, right, 0], { capMm: def.roster.title.capMm, baselineMm: def.roster.title.baseline, align: 'center', shadow: true })
+    label(card.name.toUpperCase(), [left, 0, right, 0], { capMm: def.roster.title.capMm, baselineMm: def.roster.title.baseline, align: 'center', outline: TITLE_OUTLINE })
   } else if (def.role) {
     const [left, , right] = def.name
-    label(card.name.toUpperCase(), [left, 0, right, 0], { capMm: ROLE_TITLE_CAP_MM, baselineMm: ROLE_TITLE_BASELINES_MM[0], shadow: true })
-    label(typeText, [left, 0, right, 0], { capMm: ROLE_TITLE_CAP_MM, baselineMm: ROLE_TITLE_BASELINES_MM[1], shadow: true })
+    label(card.name.toUpperCase(), [left, 0, right, 0], { capMm: ROLE_TITLE_CAP_MM, baselineMm: ROLE_TITLE_BASELINES_MM[0], outline: TITLE_OUTLINE })
+    label(typeText, [left, 0, right, 0], { capMm: ROLE_TITLE_CAP_MM, baselineMm: ROLE_TITLE_BASELINES_MM[1], outline: TITLE_OUTLINE, heavyTail: level })
   } else {
     const typeLeft = TITLE_RIGHT_MM - textWidthMm(typeText, TITLE_CAP_MM)
-    const title = { capMm: TITLE_CAP_MM, baselineMm: TITLE_BASELINE_MM, shadow: true }
-    label(typeText, [typeLeft - 1, 0, TITLE_RIGHT_MM, 7.6], { ...title, align: 'right' })
+    const title = { capMm: TITLE_CAP_MM, baselineMm: TITLE_BASELINE_MM, outline: TITLE_OUTLINE }
+    label(typeText, [typeLeft - 1, 0, TITLE_RIGHT_MM, 7.6], { ...title, align: 'right', heavyTail: level })
     label(card.name.toUpperCase(), [def.name[0] - 0.2, 0, typeLeft - 2, 7.6], title)
   }
 
@@ -1051,11 +1065,11 @@ export function renderPacg2eCard(ctx: CanvasRenderingContext2D, card: Card, sett
   if (traitsLayout) {
     const { capTop, scale, left } = traitsLayout
     for (const { bar: [, top, , bottom], name } of specialTraitBars) {
-      label(name.toUpperCase(), [left, 0, TRAITS_TEXT_RIGHT_MM, 0], { capMm: TRAIT_CAP_MM, baselineMm: (top + bottom + TRAIT_CAP_MM) / 2 })
+      label(name.toUpperCase(), [left, 0, TRAITS_TEXT_RIGHT_MM, 0], { capMm: TRAIT_CAP_MM, stretch: TRAIT_STRETCH, baselineMm: (top + bottom + TRAIT_CAP_MM) / 2 })
     }
     card.traits.forEach((t, j) => {
       const baselineMm = capTop + TRAIT_CAP_MM * scale + j * TRAIT_PITCH_MM * scale
-      label(t.toUpperCase(), [left, 0, TRAITS_TEXT_RIGHT_MM, 0], { capMm: TRAIT_CAP_MM * scale, baselineMm })
+      label(t.toUpperCase(), [left, 0, TRAITS_TEXT_RIGHT_MM, 0], { capMm: TRAIT_CAP_MM * scale, stretch: TRAIT_STRETCH, baselineMm })
     })
   }
 

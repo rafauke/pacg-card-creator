@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+## [0.38.1] - 2026-12-20
+
+### Changed
+- Card name, type and level on 2e cards have a thin black outline instead of a shadow, with a heavier one on the level, like printed cards.
+- 2e trait text is a bit bigger and the traits box sits lower, closer to printed cards.
+
 ## [0.38.0] - 2026-12-19
 
 ### Added
