@@ -197,10 +197,11 @@ export function numberedCard(card: Card, all: Card[]): Card {
   return { ...card, number: `${position + 1}/${all.length}` }
 }
 
-export function setMark(card: Card, settings: Pick<Settings, 'setName' | 'setIcon'>): { name: string; icon: string } {
+export function setMark(card: Card, settings: Pick<Settings, 'setName' | 'setIcon' | 'setLogo'>): { name: string; icon: string; logo: string } {
   const name = card.set.trim()
   const icon = card.setIcon.trim()
-  return name || icon ? { name, icon } : { name: settings.setName.trim(), icon: settings.setIcon.trim() }
+  if (name || icon) return { name, icon, logo: '' }
+  return { name: settings.setName.trim(), icon: settings.setIcon.trim(), logo: settings.setLogo.trim() }
 }
 
 export function numberedCards(cards: Card[], all: Card[], show: boolean): Card[] {

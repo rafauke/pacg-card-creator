@@ -33,7 +33,7 @@
   const showSize = $derived(overrideSize || !sizeIsDefault)
   const busy = $derived(!!exportJob.text)
 
-  async function uploadSetImage(files: FileList | null, field: 'setIcon' | 'backImage') {
+  async function uploadSetImage(files: FileList | null, field: 'setIcon' | 'setLogo' | 'backImage') {
     const f = files?.[0]
     if (!f) return
     const [name] = await addLibraryImages([f])
@@ -164,6 +164,50 @@
       Upload<input id="upload-set-default-icon" type="file" accept="image/*" hidden onchange={(e) => uploadSetImage(e.currentTarget.files, 'setIcon')} />
     </label>
   </div>
+  {#if setEdition() === '1e'}
+    <div class="row set-row">
+      <div class="field">
+        <label for="set-logo">Set logo (wide image, replaces the name at the top)</label>
+        <input id="set-logo" list="image-names" bind:value={app.project.settings.setLogo} />
+      </div>
+      <label class="upload">
+        Upload<input id="upload-set-logo" type="file" accept="image/*" hidden onchange={(e) => uploadSetImage(e.currentTarget.files, 'setLogo')} />
+      </label>
+    </div>
+    <div class="row icon-adjust">
+      <div class="field">
+        <label for="logo-scale">Logo scale %</label>
+        <div class="slider">
+          <input type="range" min="10" max="300" step="1" bind:value={app.project.settings.setLogoScale} />
+          <input id="logo-scale" type="number" step="1" bind:value={app.project.settings.setLogoScale} />
+        </div>
+      </div>
+      <div class="field">
+        <label for="logo-x">Logo move X %</label>
+        <div class="slider">
+          <input type="range" min="-100" max="100" step="0.5" bind:value={app.project.settings.setLogoX} />
+          <input id="logo-x" type="number" step="0.5" bind:value={app.project.settings.setLogoX} />
+        </div>
+      </div>
+      <div class="field">
+        <label for="logo-y">Logo move Y %</label>
+        <div class="slider">
+          <input type="range" min="-100" max="100" step="0.5" bind:value={app.project.settings.setLogoY} />
+          <input id="logo-y" type="number" step="0.5" bind:value={app.project.settings.setLogoY} />
+        </div>
+      </div>
+      <div class="field">
+        <label for="logo-rotation">Logo rotate °</label>
+        <div class="slider">
+          <input type="range" min="-180" max="180" step="0.5" bind:value={app.project.settings.setLogoRotation} />
+          <input id="logo-rotation" type="number" step="0.5" bind:value={app.project.settings.setLogoRotation} />
+        </div>
+      </div>
+      <div class="field">
+        <button id="logo-reset" onclick={() => Object.assign(app.project.settings, { setLogoScale: 100, setLogoX: 0, setLogoY: 0, setLogoRotation: 0 })}>Reset logo</button>
+      </div>
+    </div>
+  {/if}
   <div class="row icon-adjust">
     <div class="field">
       <label for="icon-scale">Icon scale %</label>

@@ -119,9 +119,15 @@ describe('set name and icon', () => {
   const settings = { ...DEFAULT_SETTINGS, setName: 'Homebrew', setIcon: 'icon.webp' }
 
   it('uses the set settings unless the card has its own name or icon', () => {
-    expect(setMark(blankCard(), settings)).toEqual({ name: 'Homebrew', icon: 'icon.webp' })
-    expect(setMark(blankCard({ set: 'Promo' }), settings)).toEqual({ name: 'Promo', icon: '' })
-    expect(setMark(blankCard({ setIcon: 'other.webp' }), settings)).toEqual({ name: '', icon: 'other.webp' })
+    expect(setMark(blankCard(), settings)).toEqual({ name: 'Homebrew', icon: 'icon.webp', logo: '' })
+    expect(setMark(blankCard({ set: 'Promo' }), settings)).toEqual({ name: 'Promo', icon: '', logo: '' })
+    expect(setMark(blankCard({ setIcon: 'other.webp' }), settings)).toEqual({ name: '', icon: 'other.webp', logo: '' })
+  })
+
+  it('uses the set logo only on cards without their own name or icon', () => {
+    const withLogo = { ...settings, setLogo: ' logo.png ' }
+    expect(setMark(blankCard(), withLogo).logo).toBe('logo.png')
+    expect(setMark(blankCard({ set: 'Promo' }), withLogo).logo).toBe('')
   })
 
   it('moves a set name shared by every card of an old set into the set settings', () => {

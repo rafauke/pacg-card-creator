@@ -6,7 +6,7 @@ import { CHARACTER_COLORS, ROLE_COLORS, TOKEN_COLORS, drawCharacterFront, drawCh
 import { LOCATION_COLORS, drawLocationBack, drawLocationFront } from './firstEditionLocation'
 import { STORY_COLORS, drawAdventureBack, drawScenarioBack, drawStoryFront } from './firstEditionStory'
 import {
-  BLACK, WHITE, PAGE_WIDTH, PAGE_HEIGHT, INNER, INNER_RADIUS, WINDOW, TITLE_BAND, BOX_BOTTOM, BOX_MAX_GROWTH, fontOf, fitSections, printed, usePrintedWords, textSections, fillBox, roundedPath, fillFitted, strokedText, drawSetCircle, drawTop, drawTitle, drawTraits, drawTextBox, drawFooter, drawWindow,
+  BLACK, WHITE, PAGE_WIDTH, PAGE_HEIGHT, INNER, INNER_RADIUS, WINDOW, BOX_BOTTOM, BOX_MAX_GROWTH, fontOf, fitSections, printed, usePrintedWords, textSections, fillBox, roundedPath, fillFitted, strokedText, drawSetCircle, drawTop, drawTitle, drawTraits, drawTextBox, drawFooter, drawWindow,
   type Ctx, type Box, type Palette,
 } from './firstEditionParts'
 import { cardBackUrl } from './pacg2e'
@@ -141,9 +141,9 @@ function drawBoonOrBane(ctx: Ctx, drawing: CardDrawing, colors: Palette, extra: 
   const boxHeight = BOX_BOTTOM - BOX_TOP
   const { laid, font, height, overflow } = fitSections(ctx, textSections(card), boxHeight + BOX_MAX_GROWTH)
   const boxTop = bottom - Math.max(boxHeight, height)
-  const artArea: Box = [WINDOW[0], TITLE_BAND[1], WINDOW[2], WINDOW[3] + extra]
+  const artArea: Box = [WINDOW[0], WINDOW[1], WINDOW[2], WINDOW[3] + extra]
   drawWindow(ctx, card, art, artArea, boxTop - BOX_ART_GAP)
-  drawTop(ctx, drawing, colors)
+  drawTop(ctx, drawing, colors, { artArea })
   drawTitle(ctx, card.name, colors)
   drawTraits(ctx, card, art, artArea)
   const columnOverflow = drawColumn(ctx, card, boxTop - BOX_ART_GAP, colors)

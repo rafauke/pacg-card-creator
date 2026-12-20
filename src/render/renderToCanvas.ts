@@ -31,14 +31,14 @@ export async function renderToCanvas(
   await fontsReady()
   const mark = setMark(card, settings)
   card = { ...card, set: mark.name, setIcon: mark.icon }
-  const [art, setIcon] = await Promise.all([loadImage(resolveImageSrc(card.image, images)), loadImage(resolveImageSrc(mark.icon, images))])
+  const [art, setIcon, setLogo] = await Promise.all([card.image, mark.icon, mark.logo].map((src) => loadImage(resolveImageSrc(src, images))))
   const size = canvasSizePx(settings, pxPerMm, bleedMm)
   if (canvas.width !== size.width) canvas.width = size.width
   if (canvas.height !== size.height) canvas.height = size.height
   const ctx = canvas.getContext('2d')!
   forgetArtWindow(canvas)
 
-  const { overflow, missing } = await templateFor(settings.template).draw({ ctx, card, settings, pxPerMm, bleedMm, art, setIcon })
+  const { overflow, missing } = await templateFor(settings.template).draw({ ctx, card, settings, pxPerMm, bleedMm, art, setIcon, setLogo })
   if (missing) drawPlaceholder(ctx, card.name, missing, !!getTypeDef(card.type).custom)
   return { canvas, overflow, missing, artWindow: missing ? null : artWindowOf(canvas) }
 }

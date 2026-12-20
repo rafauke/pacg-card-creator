@@ -9,6 +9,7 @@ export interface CardDrawing {
   bleedMm: number
   art: HTMLImageElement | null
   setIcon: HTMLImageElement | null
+  setLogo?: HTMLImageElement | null
 }
 
 export type MissingPart = 'type' | 'frames'

@@ -260,7 +260,8 @@ ${cardAnatomy()}
   <li><strong>Sections</strong>: Powers gets its black bar by itself. A line like <code># Recharge</code> in Powers starts another bar, with the text under it.</li>
   <li><strong>Type box</strong>: for henchmen, villains and loot, the small box that says what they count as.</li>
   <li><strong>Level</strong>: B for the base set, C for the character add-on deck, or the adventure deck number.</li>
-  <li><strong>Set name</strong>: printed at the top, next to the set icon.</li>
+  <li><strong>Set name</strong>: printed at the top, next to the set icon. <strong>Set logo</strong> in Set settings puts a wide image there instead.</li>
+  <li><strong>Art</strong>: on boons and banes it fills the window from the top of the card, behind the set name bar. Move it down to keep the bar clear.</li>
   <li><strong>Locations</strong>: <strong>+ Closed side</strong> makes the back, with the name and art copied from the front. The art turns sepia by itself. Add a description, and fill in only the sections that still apply after closing. PDFs print both sides as one card.</li>
   <li><strong>Story cards</strong>: scenarios, adventures and Adventure Paths. <strong>+ Back side</strong> makes the back. Lists have one entry per line. Locations on a scenario's back get their player counts by themselves (1, 1, 1, 2, 3, 4, 5, 6); start a line with a number to set your own, like <code>1-6 Death Zone</code>.</li>
   <li><strong>Characters</strong>: Character Skills is the side with skills and powers, Character Front the side with the cards list. Link them, then add roles and a token from there. Each power gets its own row. In <strong>Proficient with</strong>, a plain name prints checked and <code>[ ]</code> prints an empty box. Art with a transparent background stands over the name band, like on the real cards.</li>
@@ -349,6 +350,7 @@ Dexterity d6 +1 +2</code></pre>
 <table>
   <tr><td>Set name</td><td>Printed in the set circle on every card.</td></tr>
   <tr><td>Set icon</td><td>A square image that replaces the name. Scale, move and rotate it to fit the circle.</td></tr>
+  <tr><td>Set logo</td><td>First edition only. A wide image printed at the top instead of the set name. Scale, move and rotate it like the icon. Cards with their own set name or icon keep their name.</td></tr>
   <tr><td>Card template</td><td>How the cards look. <strong>PACG 2e</strong> uses the Pathfinder Infinite frames. <strong>Open 2e</strong> has the same layout with simple shapes and textured backgrounds, and can draw <a data-topic="card-types">your own types</a>. First edition sets have <strong>Open 1e</strong>, see <a data-topic="card-first-edition">First edition sets</a>.</td></tr>
   <tr><td>Journal</td><td>The journal that <code>[[entry]]</code> and <code>{{Keyword}}</code> in card text come from.</td></tr>
   <tr><td>Line at the bottom</td><td>The small line at the bottom of every card. Empty prints "This fan creation uses the Paizo Community Use Policy: paizo.com/licenses/communityuse". Tick <strong>no line at the bottom</strong> to print none; a card's own line still prints.</td></tr>

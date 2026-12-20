@@ -1,7 +1,7 @@
 import { getTypeDef } from '../cardTypes'
 import { drawAdjustedIcon, drawArt } from '../render/images'
 import { PARAGRAPH_GAP_LINES, drawLayout, fillTextWithSymbols, layoutBlocks, measureTextWithSymbols, parseBlocks, type Block, type FontSpec, type Layout } from '../render/richText'
-import type { Card } from '../types'
+import type { Card, Settings } from '../types'
 import { cardBottomLine } from '../bottomLine'
 import { frameWord, type FrameWords } from '../frameWords'
 import { FIRST_EDITION_FONT } from './firstEditionFonts'
@@ -46,6 +46,7 @@ export const BODY_LINE_HEIGHT = 8 / 7
 export const BODY_PARAGRAPH_GAP = 0.75
 export const DARK_ART = 110
 const BOTTOM_DROP = 159.1
+const LOGO_BOX: Box = [20.5, 5.6, 100, 15.4]
 
 let frameWords: FrameWords = {}
 
@@ -188,7 +189,7 @@ export function drawSetCircle(ctx: Ctx, { settings, setIcon }: CardDrawing, colo
   ctx.stroke()
 }
 
-export function drawTop(ctx: Ctx, { card, art }: CardDrawing, colors: Palette, opts: { label?: string; artArea?: Box; shiftX?: number; atBottom?: boolean } = {}) {
+export function drawTop(ctx: Ctx, { card, art, setLogo, settings }: CardDrawing, colors: Palette, opts: { label?: string; artArea?: Box; shiftX?: number; atBottom?: boolean } = {}) {
   const { shiftX = 0, atBottom = false } = opts
   const drop = atBottom ? BOTTOM_DROP : 0
   const label = printed(opts.label ?? getTypeDef(card.type).label)
@@ -206,12 +207,27 @@ export function drawTop(ctx: Ctx, { card, art }: CardDrawing, colors: Palette, o
   ctx.fillStyle = WHITE
   fillFitted(ctx, label, labelRight, 12.4 + drop, 60, 7, { align: 'right' })
   if (level) strokedText(ctx, level, levelRight - Math.max(5.6, levelWidth) / 2, 12.9 + drop, fontOf(10, 900), WHITE, BLACK, 2)
-  if (card.set.trim()) {
+  if (setLogo) {
+    drawLogo(ctx, setLogo, [LOGO_BOX[0], LOGO_BOX[1] + drop, LOGO_BOX[2], LOGO_BOX[3] + drop], settings)
+  } else if (card.set.trim()) {
     const name = card.set.trim().toUpperCase()
     const dark = !!opts.artArea && isDarkUnder(card, art, opts.artArea, [20.5, 7, tabLeft - 4, 15])
     ctx.fillStyle = dark ? WHITE : BLACK
     fillFitted(ctx, name, 20.5, 13.6 + drop, tabLeft - 24, 8.5, { align: 'left', weight: 900, outline: dark ? BLACK : WHITE, outlineWidth: 2 })
   }
+}
+
+function drawLogo(ctx: Ctx, logo: HTMLImageElement, [left, top, right, bottom]: Box, settings: Settings) {
+  const width = right - left
+  const height = bottom - top
+  const fit = Math.min(width / logo.naturalWidth, height / logo.naturalHeight) * (settings.setLogoScale > 0 ? settings.setLogoScale : 100) / 100
+  const dw = logo.naturalWidth * fit
+  const dh = logo.naturalHeight * fit
+  ctx.save()
+  ctx.translate(left + dw / 2 + (width * (settings.setLogoX || 0)) / 100, top + height / 2 + (height * (settings.setLogoY || 0)) / 100)
+  ctx.rotate(((settings.setLogoRotation || 0) * Math.PI) / 180)
+  ctx.drawImage(logo, -dw / 2, -dh / 2, dw, dh)
+  ctx.restore()
 }
 
 function drawTitleBand(ctx: Ctx, bottom: number, colors: Palette) {

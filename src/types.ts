@@ -80,6 +80,11 @@ export interface Settings {
   setIconX: number
   setIconY: number
   setIconRotation: number
+  setLogo: string
+  setLogoScale: number
+  setLogoX: number
+  setLogoY: number
+  setLogoRotation: number
   journalId: string
   frameWords?: FrameWords
   customTypes?: CustomType[]
@@ -135,5 +140,10 @@ export const DEFAULT_SETTINGS: Settings = {
   setIconX: 0,
   setIconY: 0,
   setIconRotation: 0,
+  setLogo: '',
+  setLogoScale: 100,
+  setLogoX: 0,
+  setLogoY: 0,
+  setLogoRotation: 0,
   journalId: '',
 }

@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+## [0.39.0] - 2026-12-20
+
+### Added
+- First edition sets can have a set logo: a wide image printed at the top instead of the set name. Scale, move and rotate it in Set settings.
+
+### Changed
+- First edition boon and bane art now starts at the top of the card, behind the set name bar. Move the art down to keep the bar clear. Art you already placed may need a nudge.
+
 ## [0.38.1] - 2026-12-20
 
 ### Changed
