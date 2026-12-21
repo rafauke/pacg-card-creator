@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+## [0.40.0] - 2026-12-21
+
+### Fixed
+- The cards screen fits windows 1024 px wide, like landscape tablets and small laptops, without scrolling sideways. The card preview shrinks to fit.
+
 ## [0.39.2] - 2026-12-21
 
 ### Fixed

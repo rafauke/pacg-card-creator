@@ -20,7 +20,10 @@
   let drag: { pointer: number; x: number; y: number; imageX: number; imageY: number } | null = null
   let overArt = $state(false)
   let dragging = $state(false)
-  const frameWidth = 488
+  const fullFrameWidth = 488
+  const panelPadding = 24
+  let panelWidth = $state(0)
+  const frameWidth = $derived(panelWidth ? Math.min(fullFrameWidth, Math.floor(panelWidth - panelPadding)) : fullFrameWidth)
   const settingsView = $derived(app.project.settings)
   const landscapeView = $derived(isLandscape(card.type, templateFor(settingsView.template).edition))
   const trimW = $derived(landscapeView ? settingsView.cardHeightMm : settingsView.cardWidthMm)
@@ -135,7 +138,7 @@
   })
 </script>
 
-<section class="app-panel">
+<section class="app-panel" bind:clientWidth={panelWidth}>
   <h2>Preview</h2>
   <div class="opts">
     <label class="check"><input type="checkbox" bind:checked={showBleed} /> show bleed + trim line</label>
