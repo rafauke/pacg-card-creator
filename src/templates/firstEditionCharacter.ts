@@ -335,7 +335,7 @@ export function drawCharacterSkills(ctx: Ctx, drawing: CardDrawing, colors: Pale
     picture: [SKILLS_RIGHT, WINDOW_TOP, width - 7.3, WINDOW_BOTTOM],
     cutOut: [width - 127, 0, width - 5, 179],
   }
-  drawFrame(ctx, drawing, colors, areas, [-5, SKILLS_BAND[0], SKILLS_BAND_RIGHT, SKILLS_BAND[1]], colors.panel)
+  drawFrame(ctx, drawing, colors, areas, [-5, SKILLS_BAND[0], SKILLS_BAND_RIGHT, SKILLS_BAND[1]], colors.panel, WINDOW_BOTTOM)
   drawTop(ctx, drawing, colors, { label: 'Character', shiftX: width - PAGE_WIDTH })
   drawTraits(ctx, card, art, traitArea(art, areas.picture), { x: width - TEXT_RIGHT_INSET, top: 21.7, align: 'right' })
   ctx.fillStyle = colors.titleText

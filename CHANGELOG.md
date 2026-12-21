@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+## [0.39.1] - 2026-12-21
+
+### Fixed
+- First edition character skills side: art with a transparent background no longer runs over the green border at the bottom.
+
 ## [0.39.0] - 2026-12-20
 
 ### Added
