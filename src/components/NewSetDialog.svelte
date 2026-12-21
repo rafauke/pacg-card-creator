@@ -49,6 +49,7 @@
       {#each choices as t (t.id)}
         <label class="choice"><input type="radio" name="template" checked={template === t.id} onchange={() => (template = t.id)} /> <span><strong>{t.name}</strong><small>{t.note}</small></span></label>
       {/each}
+      {#if choices.length > 1}<p class="hint">You can switch templates anytime in Set settings.</p>{/if}
     </fieldset>
     <div class="actions">
       <button type="button" onclick={() => dialog.close()}>Cancel</button>
@@ -64,6 +65,7 @@
   .choice { display: flex; gap: 8px; align-items: flex-start; margin: 6px 0; font-weight: normal; }
   .choice input { width: auto; margin-top: 3px; }
   .choice span { display: flex; flex-direction: column; }
-  small { opacity: 0.75; }
+  small, .hint { opacity: 0.75; }
+  .hint { margin: 8px 0 0; font-size: 0.9em; }
   .actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
 </style>

@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+## [0.40.1] - 2026-12-21
+
+### Changed
+- The New set dialog says you can switch the card template anytime in Set settings.
+
 ## [0.40.0] - 2026-12-21
 
 ### Fixed
