@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { blankCard } from '../src/cards'
 import { linkCharactersByName } from '../src/characterLink'
-import { DEFAULT_BACK, expandItems, hasBacks, mirroredColumn, printHint, printItems, sheetItems, singleCardItems, type PrintItem } from '../src/export/duplex'
+import { DEFAULT_BACK, expandItems, hasBacks, mirroredColumn, printHint, turnsBackOver, printItems, sheetItems, singleCardItems, type PrintItem } from '../src/export/duplex'
 import type { Card } from '../src/types'
 
 let n = 0
@@ -97,5 +97,15 @@ describe('double-sided pages first', () => {
     expect(printHint(items, 5)).toBe('Print in two goes: pages 1-2 double-sided (flip on the long edge), page 3 one-sided.')
     expect(printHint(items, 9)).toBe('Print double-sided, flip on the long edge.')
     expect(printHint(sheetItems(set(), false, { useCount: true, doubleSided: false }), 9)).toBe('')
+  })
+})
+
+describe('backs of sideways cards', () => {
+  it('turns the back of 1e character cards and bane rosters, not upright cards', () => {
+    expect(turnsBackOver(blankCard({ type: 'character-skills' }), '1e')).toBe(true)
+    expect(turnsBackOver(blankCard({ type: 'character-role' }), '1e')).toBe(true)
+    expect(turnsBackOver(blankCard({ type: 'bane-roster' }), '2e')).toBe(true)
+    expect(turnsBackOver(blankCard({ type: 'character-skills' }), '2e')).toBe(false)
+    expect(turnsBackOver(blankCard({ type: 'location' }), '1e')).toBe(false)
   })
 })

@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+## [0.39.2] - 2026-12-21
+
+### Fixed
+- Double-sided PDFs: the back of a sideways card (1e characters and roles, bane rosters, trackers) is now turned so the cut card flips left to right like a book page, not top over bottom.
+
 ## [0.39.1] - 2026-12-21
 
 ### Fixed

@@ -402,7 +402,7 @@ ${shot('export-panel', 'The Export panel with bleed and copies options and the P
   <li><strong>include bleed</strong> adds the bleed area to PNGs and the card PDF. Off by default; print shops usually want it on.</li>
   <li><strong>repeat by copies</strong> prints each card as many times as its Copies field. Off by default. Both settings are saved with the set.</li>
   <li>In the PDFs, cards with something on the back come first, each page followed by its back page. One-sided cards come after them, without back pages. The line under the button says which pages to print double-sided; printing the whole file double-sided would put one-sided cards on each other's backs.</li>
-  <li>With <strong>card backs</strong> on, the sheet PDF puts a mirrored back page after each front page. Print double-sided, flip on the long edge.</li>
+  <li>With <strong>card backs</strong> on, the sheet PDF puts a mirrored back page after each front page. Print double-sided, flip on the long edge. Sideways cards get their back turned upside down on the sheet, so the cut card turns left to right like a book page.</li>
 </ul>
 `,
   },

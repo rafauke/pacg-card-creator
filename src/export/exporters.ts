@@ -8,7 +8,7 @@ import { templateFor } from '../templates'
 import { cellOrigin, gridLayout, innerCorners, trimLines } from './grid'
 import { slug } from '../io/download'
 import type { OnProgress } from './progress'
-import { DEFAULT_BACK, hasBacks, mirroredColumn, sheetItems, singleCardItems, type CardBack, type PrintOptions } from './duplex'
+import { DEFAULT_BACK, hasBacks, mirroredColumn, sheetItems, singleCardItems, turnsBackOver, type CardBack, type PrintOptions } from './duplex'
 
 function canvasToBlob(canvas: HTMLCanvasElement, type = 'image/png', quality?: number): Promise<Blob> {
   return new Promise((resolve, reject) =>
@@ -49,21 +49,34 @@ function jpegDataUrl(canvas: HTMLCanvasElement) {
   return canvas.toDataURL('image/jpeg', CARD_JPEG_QUALITY)
 }
 
+function turnedHalfway(canvas: HTMLCanvasElement) {
+  const turned = document.createElement('canvas')
+  turned.width = canvas.width
+  turned.height = canvas.height
+  const ctx = turned.getContext('2d')!
+  ctx.setTransform(-1, 0, 0, -1, canvas.width, canvas.height)
+  ctx.drawImage(canvas, 0, 0)
+  return turned
+}
+
 function cardImages(settings: Settings, images: Record<string, string>, dpi: number, bleed: number, w: number, h: number) {
   const cache = new Map<string, string>()
   let defaultBack: Promise<string | null> | null = null
-  const front = async (card: Card) => {
-    let data = cache.get(card.id)
+  const edition = templateFor(settings.template).edition
+  const render = async (card: Card, turned: boolean) => {
+    const alias = turned ? `${card.id}-turned` : card.id
+    let data = cache.get(alias)
     if (!data) {
       const { canvas } = await renderToCanvas(card, settings, images, dpi, bleed)
-      data = jpegDataUrl(canvas)
-      cache.set(card.id, data)
+      data = jpegDataUrl(turned ? turnedHalfway(canvas) : canvas)
+      cache.set(alias, data)
     }
-    return { data, alias: card.id }
+    return { data, alias }
   }
+  const front = (card: Card) => render(card, false)
   const back = async (side: CardBack) => {
     if (side === null) return null
-    if (side !== DEFAULT_BACK) return front(side)
+    if (side !== DEFAULT_BACK) return render(side, turnsBackOver(side, edition))
     defaultBack ??= cardBackData(settings, images, w, h, bleed, dpi)
     const data = await defaultBack
     return data ? { data, alias: 'card-back' } : null

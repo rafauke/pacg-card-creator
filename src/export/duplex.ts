@@ -1,5 +1,5 @@
 import type { Card } from '../types'
-import { getTypeDef } from '../cardTypes'
+import { getTypeDef, isLandscape, type Edition } from '../cardTypes'
 import { groupMembers, linkKind } from '../characterLink'
 import { backPairs } from '../cardBack'
 
@@ -113,4 +113,8 @@ export function printHint(items: PrintItem[], perPage: number): string {
 
 export function mirroredColumn(col: number, cols: number): number {
   return cols - 1 - col
+}
+
+export function turnsBackOver(back: Card, edition: Edition): boolean {
+  return isLandscape(back.type, edition)
 }
