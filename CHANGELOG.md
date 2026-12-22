@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+## [0.41.0] - 2026-12-22
+
+### Added
+- The top bar shows today's date in Golarion's calendar, with any holidays that fall on it.
+- Click the date to see today's and upcoming Golarion holidays, linked to PathfinderWiki.
+
+### Changed
+- Help and Theme moved to the right end of the top bar, next to the date.
+
 ## [0.40.1] - 2026-12-21
 
 ### Changed

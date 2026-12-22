@@ -33,6 +33,7 @@
   import { askConfirm, askText } from '../ask.svelte'
   import { plural } from '../plural'
   import { setTheme, theme, THEME_CHOICES, type ThemeChoice } from '../theme.svelte'
+  import GolarionDate from './GolarionDate.svelte'
 
   let fileInput: HTMLInputElement
   let imageInput: HTMLInputElement
@@ -199,17 +200,20 @@
       <button class:on={ui.mode === 'storybook'} onclick={() => setMode('storybook')}>Storybook</button>
       <button class:on={ui.mode === 'journal'} onclick={() => setMode('journal')}>Journal</button>
     </div>
+    <BackupMenu />
+    <button class="destructive" onclick={askReset} title="Deletes everything and brings back the demo content; asks first">Reset</button>
+    {#if ui.mode === 'cards' && ui.returnTo}
+      <button onclick={() => history.back()}>&larr; Back to {ui.returnTo}</button>
+    {/if}
+  </div>
+  <div class="aside">
+    <GolarionDate />
     <button onclick={() => openHelpFor(ui.mode)} title="How to use the app">Help</button>
     <label class="theme" title="Auto follows your system's light or dark mode">Theme
       <select value={theme.choice} onchange={(e) => setTheme(e.currentTarget.value as ThemeChoice)}>
         {#each THEME_CHOICES as c (c.id)}<option value={c.id}>{c.label}</option>{/each}
       </select>
     </label>
-    <BackupMenu />
-    <button class="destructive" onclick={askReset} title="Deletes everything and brings back the demo content; asks first">Reset</button>
-    {#if ui.mode === 'cards' && ui.returnTo}
-      <button onclick={() => history.back()}>&larr; Back to {ui.returnTo}</button>
-    {/if}
   </div>
   {#if ui.mode !== 'cards'}
     {#key ui.mode}
@@ -336,9 +340,10 @@
   .version { padding: 2px 6px; font-size: 13px; }
   .version.updated { display: inline-flex; align-items: center; gap: 5px; }
   .dot { width: 7px; height: 7px; border-radius: 50%; background: #ffd34d; }
-  .nav { display: flex; gap: 10px; margin-right: auto; }
+  .nav { display: flex; gap: 10px; margin-right: auto; min-width: 0; }
   .theme { display: flex; align-items: center; gap: 6px; margin: 0; }
   .theme select { width: auto; }
+  .aside { flex: 1 1 0; display: flex; justify-content: flex-end; gap: 10px; min-width: 0; }
   .tabs { display: flex; }
   .tabs button { border-radius: 0; }
   .tabs button:first-child { border-radius: 2px 0 0 2px; }
